@@ -1,17 +1,23 @@
+{% load portfolio_tags %}
 {% if achievements %}
 <section class="section" id="achievements" aria-labelledby="achievements-title">
   <div class="container">
     {% include 'portfolio/partials/_section_head.html' with index=section_numbers.achievements label="Achievements" title="Achievements" heading_id="achievements-title" %}
     <ul class="card-list">
       {% for item in achievements %}
-        <li class="info-card">
+        <li class="info-card reveal">
           <div class="info-card__main">
             <h3 class="info-card__title">{{ item.title }}</h3>
             {% if item.description %}<div class="info-card__text">{{ item.description|linebreaks }}</div>{% endif %}
           </div>
-          {% if item.date %}
+          {% if item.date or item.certificate_file %}
             <div class="info-card__side">
-              <p class="info-card__date"><time datetime="{{ item.date|date:'Y-m-d' }}">{{ item.date|date:"M Y" }}</time></p>
+              {% if item.date %}
+                <p class="info-card__date"><time datetime="{{ item.date|date:'Y-m-d' }}">{{ item.date|date:"M Y" }}</time></p>
+              {% endif %}
+              {% if item.certificate_file %}
+                <a class="icon-link" href="{{ item.certificate_file.url }}" data-certificate-viewer data-title="{{ item.title }}">{% icon "eye" %} View certificate<span class="visually-hidden">: {{ item.title }}</span></a>
+              {% endif %}
             </div>
           {% endif %}
         </li>

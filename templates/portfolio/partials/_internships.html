@@ -1,10 +1,11 @@
+{% load portfolio_tags %}
 {% if internships %}
 <section class="section" id="internships" aria-labelledby="internships-title">
   <div class="container">
     {% include 'portfolio/partials/_section_head.html' with index=section_numbers.internships label="Internships" title="Internships" heading_id="internships-title" %}
     <ol class="timeline">
       {% for entry in internships %}
-        <li class="timeline__item">
+        <li class="timeline__item reveal">
           <p class="timeline__dates">
             <time datetime="{{ entry.start_date|date:'Y-m-d' }}">{{ entry.start_date|date:"M Y" }}</time>
             <span aria-hidden="true">–</span><span class="visually-hidden">to</span>
@@ -18,6 +19,11 @@
             <h3 class="timeline__title">{{ entry.role }}</h3>
             <p class="timeline__org">{{ entry.organization }}</p>
             <div class="timeline__text">{{ entry.description|linebreaks }}</div>
+            {% if entry.certificate_file %}
+              <p class="timeline__actions">
+                <a class="icon-link" href="{{ entry.certificate_file.url }}" data-certificate-viewer data-title="{{ entry.role }} at {{ entry.organization }}">{% icon "eye" %} View certificate<span class="visually-hidden">: {{ entry.role }} at {{ entry.organization }}</span></a>
+              </p>
+            {% endif %}
           </div>
         </li>
       {% endfor %}

@@ -1,0 +1,18 @@
+{% extends 'dashboard/base.html' %}
+
+{% block dashboard_page_title %}Delete message{% endblock %}
+{% block dashboard_heading %}Delete message{% endblock %}
+
+{% block dashboard_content %}
+  <section class="dashboard-panel dashboard-confirm-page">
+    <h2 class="dashboard-panel__title">Delete this message?</h2>
+    <p>This permanently deletes the message from <strong>{{ message.name }}</strong> ({{ message.email }}):</p>
+    <blockquote class="dashboard-confirm-page__quote">“{{ message.message|truncatechars:220 }}”</blockquote>
+    <p class="dashboard-muted">This cannot be undone.</p>
+    <form method="post" action="{% url 'dashboard:message-delete' message.pk %}" class="dashboard-confirm-page__actions">
+      {% csrf_token %}
+      <a class="btn btn--secondary btn--sm" href="{% url 'dashboard:message-detail' message.pk %}">Cancel</a>
+      <button class="btn btn--danger btn--sm" type="submit">Delete message</button>
+    </form>
+  </section>
+{% endblock %}

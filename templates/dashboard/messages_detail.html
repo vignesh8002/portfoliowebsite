@@ -1,0 +1,30 @@
+{% extends 'dashboard/base.html' %}
+{% load portfolio_tags %}
+
+{% block dashboard_page_title %}Message from {{ message.name }}{% endblock %}
+{% block dashboard_heading %}Message{% endblock %}
+
+{% block dashboard_content %}
+  <p><a class="icon-link" href="{% url 'dashboard:message-list' %}">← Back to inbox</a></p>
+
+  <article class="dashboard-panel dashboard-message-detail" aria-labelledby="message-subject">
+    <h2 class="dashboard-panel__title" id="message-subject">{{ message.subject|default:"(no subject)" }}</h2>
+    <dl class="dashboard-message-meta">
+      <div><dt>From</dt><dd>{{ message.name }} &lt;{{ message.email }}&gt;</dd></div>
+      <div><dt>Received</dt><dd><time datetime="{{ message.created_at|date:'c' }}">{{ message.created_at|date:"j F Y, H:i" }}</time></dd></div>
+      <div><dt>Status</dt><dd>Read</dd></div>
+    </dl>
+    <div class="dashboard-message-body prose">{{ message.message|linebreaks }}</div>
+
+    <div class="dashboard-message-actions">
+      <a class="btn btn--primary btn--sm" href="{{ reply_mailto }}">{% icon "mail" %} Reply via email</a>
+      <form method="post" action="{% url 'dashboard:message-mark-read' message.pk %}" class="dashboard-inline-form">
+        {% csrf_token %}<input type="hidden" name="next" value="{% url 'dashboard:message-detail' message.pk %}">
+        <button class="btn btn--secondary btn--sm" type="submit">Mark as unread</button>
+      </form>
+      <a class="btn btn--danger btn--sm" href="{% url 'dashboard:message-delete' message.pk %}" data-confirm-open="message-delete-{{ message.pk }}">Delete message</a>
+    </div>
+  </article>
+
+  {% include 'dashboard/partials/_message_delete_dialog.html' %}
+{% endblock %}

@@ -7,7 +7,9 @@ from django.utils.html import format_html
 
 from .models import (
     Achievement,
+    ActivityLog,
     Certification,
+    ContactMessage,
     Education,
     Internship,
     Project,
@@ -28,15 +30,15 @@ class SiteProfileAdmin(admin.ModelAdmin):
         (
             'Identity',
             {
-                'fields': ('name', 'headline', 'location'),
+                'fields': ('name', 'headline', 'location', 'photo'),
                 'description': 'Shown in the hero and header. The headline is also used as the page description.',
             },
         ),
         (
             'Hero & About',
             {
-                'fields': ('intro', 'about'),
-                'description': 'Intro is the short hero paragraph. About holds your background and direction.',
+                'fields': ('intro', 'about', 'tagline', 'motto', 'chip_label', 'hero_badge_1', 'hero_badge_2', 'hero_badge_3', 'highlights', 'cta_title', 'cta_text'),
+                'description': 'Intro is the short hero paragraph. About holds your background and direction. Blank hero fields fall back to defaults on the public site.',
             },
         ),
         (
@@ -46,6 +48,13 @@ class SiteProfileAdmin(admin.ModelAdmin):
         (
             'Resume',
             {'fields': ('resume',), 'description': 'PDF or Word document offered as a download.'},
+        ),
+        (
+            'SEO & Sharing',
+            {
+                'fields': ('seo_title', 'seo_description', 'og_title', 'og_description', 'og_image', 'favicon'),
+                'description': 'Leave blank to use sensible defaults derived from the profile and content.',
+            },
         ),
         ('Last updated', {'fields': ('updated_at',), 'classes': ('collapse',)}),
     )
@@ -142,7 +151,7 @@ class CertificationAdmin(admin.ModelAdmin):
     search_fields = ('name', 'issuer')
     fieldsets = (
         ('Certification', {'fields': ('name', 'issuer', 'date')}),
-        ('Verification', {'fields': ('credential_url', 'description', 'order')}),
+        ('Verification', {'fields': ('credential_url', 'certificate_file', 'description', 'order')}),
     )
 
 
@@ -154,7 +163,7 @@ class InternshipAdmin(admin.ModelAdmin):
     fieldsets = (
         ('Position', {'fields': ('role', 'organization')}),
         ('Dates', {'fields': ('start_date', 'end_date'), 'description': 'Leave end date blank if ongoing.'}),
-        ('Details', {'fields': ('description', 'order')}),
+        ('Details', {'fields': ('description', 'certificate_file', 'order')}),
     )
 
 
@@ -165,5 +174,59 @@ class AchievementAdmin(admin.ModelAdmin):
     search_fields = ('title', 'description')
     fieldsets = (
         ('Achievement', {'fields': ('title', 'date')}),
-        ('Details', {'fields': ('description', 'order')}),
+        ('Details', {'fields': ('description', 'certificate_file', 'order')}),
     )
+
+
+@admin.register(ContactMessage)
+class ContactMessageAdmin(admin.ModelAdmin):
+    """Inbox for messages from the public contact form (read/mark-read)."""
+
+    list_display = ('name', 'email', 'subject', 'created_at', 'is_read')
+    list_filter = ('is_read', 'created_at')
+    search_fields = ('name', 'email', 'subject', 'message')
+    readonly_fields = ('name', 'email', 'subject', 'message', 'created_at')
+    fieldsets = (
+        ('Sender', {'fields': ('name', 'email')}),
+        ('Message', {'fields': ('subject', 'message', 'created_at')}),
+        ('Status', {'fields': ('is_read',)}),
+    )
+
+    def has_add_permission(self, request):
+        return False
+
+
+@admin.register(ActivityLog)
+class ActivityLogAdmin(admin.ModelAdmin):
+    """Append-only dashboard audit trail (written by dashboard views)."""
+
+    list_display = ('created_at', 'action', 'content_type', 'object_label', 'user')
+    list_filter = ('action', 'content_type', 'created_at')
+    search_fields = ('object_label', 'user__username')
+    readonly_fields = ('user', 'action', 'content_type', 'object_id', 'object_label', 'created_at')
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+
+# Use the same cache-throttled authentication form for /admin/login/ as for
+# the custom dashboard login (temporary lockout after repeated failures).
+# Django 5.2's AdminSite.login() builds its LoginView with
+# ``authentication_form=self.login_form or AdminAuthenticationForm``, so the
+# supported hook is the ``login_form`` attribute.
+from django.contrib.admin.forms import AdminAuthenticationForm  # noqa: E402
+
+from .forms import RateLimitedAuthenticationForm  # noqa: E402
+
+
+class RateLimitedAdminAuthenticationForm(RateLimitedAuthenticationForm, AdminAuthenticationForm):
+    """Admin login form: throttling + admin's staff/active confirmation."""
+
+
+admin.site.login_form = RateLimitedAdminAuthenticationForm

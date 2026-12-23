@@ -1,0 +1,45 @@
+{% load static portfolio_tags %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Dashboard Login — Portfolio</title>
+  <link rel="icon" type="image/svg+xml" href="{% static 'favicon.svg' %}">
+  <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+  <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+</head>
+<body class="dashboard-body dashboard-login-body">
+  <main class="dashboard-login-card">
+    <span class="brand__mark dashboard-login-card__mark" aria-hidden="true">V</span>
+    <h1 class="dashboard-login-card__title">Portfolio Dashboard</h1>
+    <p class="dashboard-login-card__text">Staff sign-in required. Use your Django admin account.</p>
+
+    {% if form.non_field_errors %}
+      <div class="dashboard-login-card__error" role="alert">
+        {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+      </div>
+    {% elif form.errors %}
+      <p class="dashboard-login-card__error" role="alert">Please enter a correct username and password, and make sure the account is active and has staff access.</p>
+    {% endif %}
+    {% if next and not user.is_authenticated %}
+      <p class="dashboard-login-card__text">Please sign in to continue.</p>
+    {% endif %}
+
+    <form method="post" action="{% url 'dashboard:login' %}" class="dashboard-login-form" novalidate>
+      {% csrf_token %}
+      <div class="dashboard-field">
+        <label for="{{ form.username.id_for_label }}">Username</label>
+        {{ form.username }}
+      </div>
+      <div class="dashboard-field">
+        <label for="{{ form.password.id_for_label }}">Password</label>
+        {{ form.password }}
+      </div>
+      {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+      <button class="btn btn--primary dashboard-login-card__submit" type="submit">Sign in {% icon "arrow-right" %}</button>
+    </form>
+    <p class="dashboard-login-card__foot">Backup access remains available at <a href="{% url 'admin:login' %}">Django Admin</a>.</p>
+  </main>
+</body>
+</html>

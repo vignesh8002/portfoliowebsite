@@ -4,12 +4,12 @@
     {% include 'portfolio/partials/_section_head.html' with index=section_numbers.education label="Education" title="Education" heading_id="education-title" %}
     <ol class="timeline">
       {% for entry in education %}
-        <li class="timeline__item">
+        <li class="timeline__item reveal">
           <p class="timeline__dates">
-            <time datetime="{{ entry.start_date|date:'Y-m-d' }}">{{ entry.start_date|date:"M Y" }}</time>
+            <time datetime="{{ entry.start_date|date:'Y' }}">{{ entry.start_date|date:"Y" }}</time>
             <span aria-hidden="true">–</span><span class="visually-hidden">to</span>
             {% if entry.end_date %}
-              <time datetime="{{ entry.end_date|date:'Y-m-d' }}">{{ entry.end_date|date:"M Y" }}</time>
+              <time datetime="{{ entry.end_date|date:'Y' }}">{{ entry.end_date|date:"Y" }}</time>
             {% else %}
               <span>Present</span>
             {% endif %}

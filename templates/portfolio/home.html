@@ -1,9 +1,10 @@
 {% extends 'base.html' %}
 
-{% block title %}{% if profile.name %}{{ profile.name }}{% if profile.headline %} — {{ profile.headline }}{% endif %}{% else %}Portfolio{% endif %}{% endblock %}
+{% block title %}{% if profile.seo_title %}{{ profile.seo_title }}{% elif profile.name %}{{ profile.name }}{% if profile.headline %} — {{ profile.headline }}{% endif %}{% else %}Portfolio{% endif %}{% endblock %}
 
 {% block content %}
   {% include 'portfolio/partials/_hero.html' %}
+  {% include 'portfolio/partials/_showcase.html' %}
   {% include 'portfolio/partials/_about.html' %}
   {% include 'portfolio/partials/_education.html' %}
   {% include 'portfolio/partials/_skills.html' %}

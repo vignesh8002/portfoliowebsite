@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% load portfolio_tags %}
+
+{% block title %}Something went wrong — {{ profile.name|default:"Portfolio" }}{% endblock %}
+{% block meta_description %}An unexpected error occurred. Please try again shortly.{% endblock %}
+
+{% block content %}
+<section class="section error-page" aria-labelledby="error-title">
+  <div class="container error-page__inner">
+    <p class="error-page__code" aria-hidden="true">500</p>
+    <h1 class="error-page__title" id="error-title">Something went wrong</h1>
+    <p class="error-page__text">Sorry — an unexpected error occurred on our side. Please try again in a few moments, or head back home.</p>
+    <div class="hero__actions error-page__actions">
+      <a class="btn btn--primary" href="{% url 'portfolio:home' %}">{% icon "home" %} Back to home</a>
+      <a class="btn btn--secondary" href="{% url 'portfolio:home' %}#projects">View projects {% icon "arrow-right" %}</a>
+      <a class="btn btn--ghost" href="{% url 'portfolio:home' %}#contact">Contact me</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

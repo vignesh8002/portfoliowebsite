@@ -1,0 +1,36 @@
+{% load portfolio_tags %}
+<nav class="dashboard-sidebar__nav" aria-label="Dashboard">
+  <ul class="dashboard-sidebar__list">
+    <li>
+      <a class="dashboard-nav-link{% if request.resolver_match.url_name == 'overview' %} is-active{% endif %}" href="{% url 'dashboard:overview' %}"{% if request.resolver_match.url_name == 'overview' %} aria-current="page"{% endif %}>
+        {% icon "home" %}<span class="dashboard-nav-link__label">Overview</span>
+      </a>
+    </li>
+    <li>
+      <a class="dashboard-nav-link{% if 'message' in request.resolver_match.url_name %} is-active{% endif %}" href="{% url 'dashboard:message-list' %}"{% if 'message' in request.resolver_match.url_name %} aria-current="page"{% endif %}>
+        {% icon "mail" %}<span class="dashboard-nav-link__label">Messages</span>
+        {% if unread_messages_count %}<span class="dashboard-nav-link__badge" aria-label="{{ unread_messages_count }} unread">{{ unread_messages_count }}</span>{% endif %}
+      </a>
+    </li>
+  </ul>
+
+  <p class="dashboard-sidebar__group">Content</p>
+  <ul class="dashboard-sidebar__list">
+    <li><a class="dashboard-nav-link{% if request.resolver_match.url_name == 'profile' %} is-active{% endif %}" href="{% url 'dashboard:profile' %}"{% if request.resolver_match.url_name == 'profile' %} aria-current="page"{% endif %}>{% icon "users" %}<span class="dashboard-nav-link__label">Profile</span></a></li>
+    <li><a class="dashboard-nav-link{% if request.resolver_match.url_name|slice:":9" == 'education' %} is-active{% endif %}" href="{% url 'dashboard:education-list' %}"{% if request.resolver_match.url_name|slice:":9" == 'education' %} aria-current="page"{% endif %}>{% icon "grad-cap" %}<span class="dashboard-nav-link__label">Education</span></a></li>
+    <li><a class="dashboard-nav-link{% if request.resolver_match.url_name|slice:":6" == 'skills' %} is-active{% endif %}" href="{% url 'dashboard:skills-list' %}"{% if request.resolver_match.url_name|slice:":6" == 'skills' %} aria-current="page"{% endif %}>{% icon "star" %}<span class="dashboard-nav-link__label">Skills</span></a></li>
+    <li><a class="dashboard-nav-link{% if request.resolver_match.url_name|slice:":8" == 'projects' %} is-active{% endif %}" href="{% url 'dashboard:projects-list' %}"{% if request.resolver_match.url_name|slice:":8" == 'projects' %} aria-current="page"{% endif %}>{% icon "code" %}<span class="dashboard-nav-link__label">Projects</span></a></li>
+    <li><a class="dashboard-nav-link{% if request.resolver_match.url_name|slice:":14" == 'certifications' %} is-active{% endif %}" href="{% url 'dashboard:certifications-list' %}"{% if request.resolver_match.url_name|slice:":14" == 'certifications' %} aria-current="page"{% endif %}>{% icon "award" %}<span class="dashboard-nav-link__label">Certifications</span></a></li>
+    <li><a class="dashboard-nav-link{% if request.resolver_match.url_name|slice:":11" == 'internships' %} is-active{% endif %}" href="{% url 'dashboard:internships-list' %}"{% if request.resolver_match.url_name|slice:":11" == 'internships' %} aria-current="page"{% endif %}>{% icon "folder" %}<span class="dashboard-nav-link__label">Internships</span></a></li>
+    <li><a class="dashboard-nav-link{% if request.resolver_match.url_name|slice:":12" == 'achievements' %} is-active{% endif %}" href="{% url 'dashboard:achievements-list' %}"{% if request.resolver_match.url_name|slice:":12" == 'achievements' %} aria-current="page"{% endif %}>{% icon "trophy" %}<span class="dashboard-nav-link__label">Achievements</span></a></li>
+  </ul>
+
+  <p class="dashboard-sidebar__group">System</p>
+  <ul class="dashboard-sidebar__list">
+    <li><a class="dashboard-nav-link{% if request.resolver_match.url_name == 'settings' %} is-active{% endif %}" href="{% url 'dashboard:settings' %}"{% if request.resolver_match.url_name == 'settings' %} aria-current="page"{% endif %}>{% icon "gear" %}<span class="dashboard-nav-link__label">Settings</span></a></li>
+  </ul>
+</nav>
+<div class="dashboard-sidebar__foot">
+  <a class="dashboard-nav-link" href="{% url 'admin:index' %}" target="_blank" rel="noopener noreferrer">{% icon "link" %}<span class="dashboard-nav-link__label">Django Admin</span></a>
+  <a class="dashboard-nav-link" href="{% url 'portfolio:home' %}" target="_blank" rel="noopener noreferrer">{% icon "arrow-up-right" %}<span class="dashboard-nav-link__label">Preview Website</span></a>
+</div>

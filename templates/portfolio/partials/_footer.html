@@ -1,8 +1,43 @@
 {% load portfolio_tags %}
 <footer class="site-footer">
   <div class="container site-footer__inner">
-    <p class="site-footer__copy">© {% now "Y" %} {{ profile.name|default:"Portfolio" }}</p>
-    <p class="site-footer__note">Built with Django.</p>
+    <div class="site-footer__brand">
+      <p class="site-footer__copy">© {% now "Y" %} {{ profile.name|default:"Portfolio" }}. All rights reserved.</p>
+      {% if profile.email %}
+        <a class="site-footer__email" href="mailto:{{ profile.email }}">
+          {% icon "mail" %}<span>{{ profile.email }}</span>
+        </a>
+      {% endif %}
+      <p class="site-footer__note">Built with Django.</p>
+      <p class="site-footer__designed">Designed with {% icon "heart" %} for Innovation</p>
+    </div>
+
+    {% if profile.linkedin_url or profile.github_url or profile.email %}
+      <ul class="site-footer__socials" aria-label="Contact and social links">
+        {% if profile.linkedin_url %}
+          <li>
+            <a class="footer-social" href="{{ profile.linkedin_url }}" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn (opens in a new tab)" title="LinkedIn">
+              {% icon "linkedin" %}
+            </a>
+          </li>
+        {% endif %}
+        {% if profile.github_url %}
+          <li>
+            <a class="footer-social" href="{{ profile.github_url }}" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)" title="GitHub">
+              {% icon "github" %}
+            </a>
+          </li>
+        {% endif %}
+        {% if profile.email %}
+          <li>
+            <a class="footer-social" href="mailto:{{ profile.email }}" aria-label="Email {{ profile.email }}" title="Email">
+              {% icon "mail" %}
+            </a>
+          </li>
+        {% endif %}
+      </ul>
+    {% endif %}
+
     <a class="site-footer__top" href="#top">Back to top {% icon "arrow-up" %}</a>
   </div>
 </footer>

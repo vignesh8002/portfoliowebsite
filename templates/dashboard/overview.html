@@ -1,0 +1,94 @@
+{% extends 'dashboard/base.html' %}
+{% load portfolio_tags %}
+
+{% block dashboard_page_title %}Overview{% endblock %}
+{% block dashboard_heading %}Overview{% endblock %}
+
+{% block dashboard_content %}
+  <section class="dashboard-stats" aria-label="Portfolio statistics">
+    {% for stat in stats %}
+      <article class="dashboard-stat-card{% if stat.highlight %} is-highlight{% endif %}">
+        <p class="dashboard-stat-card__label">{{ stat.label }}</p>
+        <p class="dashboard-stat-card__value">{{ stat.value }}</p>
+        <p class="dashboard-stat-card__hint">{{ stat.hint }}</p>
+      </article>
+    {% endfor %}
+  </section>
+
+  <div class="dashboard-grid-2">
+    <section class="dashboard-panel" aria-labelledby="recent-heading">
+      <h2 class="dashboard-panel__title" id="recent-heading">Recently updated</h2>
+
+      <h3 class="dashboard-subheading">Projects</h3>
+      {% if recent_projects %}
+        <ul class="dashboard-activity">
+          {% for project in recent_projects %}
+            <li>
+              <span class="dashboard-activity__main"><strong>{{ project.title }}</strong><span class="dashboard-activity__meta">Updated {{ project.updated_at|date:"j M Y" }}</span></span>
+              <a class="icon-link" href="{{ project.get_absolute_url }}" target="_blank" rel="noopener noreferrer">View {% icon "arrow-up-right" %}<span class="visually-hidden">: {{ project.title }} on the public site</span></a>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="dashboard-empty">No projects yet.</p>
+      {% endif %}
+
+      <h3 class="dashboard-subheading">Messages</h3>
+      {% if recent_messages %}
+        <ul class="dashboard-activity">
+          {% for message in recent_messages %}
+            <li>
+              <span class="dashboard-activity__main">
+                <strong>{% if not message.is_read %}<span class="dashboard-unread-dot" aria-label="Unread"></span>{% endif %}{{ message.name }}</strong>
+                <span class="dashboard-activity__meta">{{ message.created_at|date:"j M Y, H:i" }}{% if message.subject %} — {{ message.subject|truncatechars:48 }}{% endif %}</span>
+              </span>
+              <a class="icon-link" href="{% url 'dashboard:message-detail' message.pk %}">Open</a>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="dashboard-empty">No messages yet.</p>
+      {% endif %}
+
+      <h3 class="dashboard-subheading">Dashboard activity</h3>
+      {% if recent_activity %}
+        <ul class="dashboard-activity">
+          {% for entry in recent_activity %}
+            <li>
+              <span class="dashboard-activity__main">
+                <strong>{{ entry.action|title }} {{ entry.content_type }}</strong>
+                <span class="dashboard-activity__meta">{{ entry.object_label }}{% if entry.user %} · by {{ entry.user.username }}{% endif %} · {{ entry.created_at|date:"j M Y, H:i" }}</span>
+              </span>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="dashboard-empty">No dashboard changes recorded yet.</p>
+      {% endif %}
+
+      <p class="dashboard-activity__note">Site profile last updated {{ profile_updated_at|date:"j M Y, H:i" }}.</p>
+    </section>
+
+    <section class="dashboard-panel" aria-labelledby="checklist-heading">
+      <h2 class="dashboard-panel__title" id="checklist-heading">Content completeness</h2>
+      <ul class="dashboard-checklist">
+        {% for item in checklist %}
+          <li class="dashboard-checklist__item{% if not item.ok %} is-missing{% endif %}">
+            <span class="dashboard-checklist__icon" aria-hidden="true">{% if item.ok %}{% icon "check" %}{% else %}{% icon "alert" %}{% endif %}</span>
+            <span class="dashboard-checklist__body">
+              <strong>{{ item.label }}</strong>
+              <span>{{ item.detail }}</span>
+            </span>
+            <span class="visually-hidden">{{ item.ok|yesno:"Done,Needs attention" }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+      <p class="dashboard-panel__foot">
+        Quick actions:
+        <a href="{% url 'dashboard:message-list' %}">Open inbox</a> ·
+        <a href="{% url 'portfolio:home' %}" target="_blank" rel="noopener noreferrer">Preview website</a> ·
+        <a href="{% url 'admin:index' %}" target="_blank" rel="noopener noreferrer">Django Admin</a>
+      </p>
+    </section>
+  </div>
+{% endblock %}

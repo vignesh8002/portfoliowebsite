@@ -1,71 +1,148 @@
 {% load portfolio_tags %}
 <section class="section section--contact" id="contact" aria-labelledby="contact-title">
   <div class="container">
-    {% include 'portfolio/partials/_section_head.html' with index=section_numbers.contact label="Contact" title="Get in touch" heading_id="contact-title" %}
+    <header class="section__head reveal">
+      <p class="eyebrow">
+        {% if section_numbers.contact %}<span class="eyebrow__index">{{ section_numbers.contact }}</span>{% endif %}
+        <span class="eyebrow__label">Contact me</span>
+      </p>
+      <h2 class="section__title" id="contact-title">Let's Connect</h2>
+      <p class="section__lede">Have a project, an internship opportunity, or an idea worth exploring? Reach out by email or connect on LinkedIn and GitHub.</p>
+    </header>
 
     {% if profile.email or profile.phone or profile.github_url or profile.linkedin_url or profile.other_url %}
-      <p class="section__lede">Have a question, a project idea, or an opportunity to share? Reach out through any of the channels below.</p>
-      <ul class="contact-list">
+      <div class="contact-deck reveal">
         {% if profile.email %}
-          <li>
-            <a class="contact-link contact-link--primary" href="mailto:{{ profile.email }}">
-              <span class="contact-link__icon">{% icon "mail" %}</span>
-              <span class="contact-link__text">
-                <span class="contact-link__label">Email</span>
-                <span class="contact-link__value">{{ profile.email }}</span>
+          <div class="contact-card contact-card--email" data-tilt-card>
+            <span class="contact-card__glow" aria-hidden="true"></span>
+
+            <div class="contact-card__top">
+              <span class="contact-card__icon" aria-hidden="true">{% icon "mail" %}</span>
+              <span class="contact-card__badge">
+                <span class="contact-card__badge-dot" aria-hidden="true"></span>Direct email
               </span>
-            </a>
-          </li>
+            </div>
+
+            <div class="contact-card__copy">
+              <h3 class="contact-card__title">Have an idea? Tell me about it.</h3>
+              <p class="contact-card__text">Share a project, an internship opportunity, or simply a question. Email is the quickest way to start the conversation.</p>
+            </div>
+
+            <div class="contact-card__contact">
+              <a class="contact-email" href="mailto:{{ profile.email }}">
+                <span class="contact-email__icon" aria-hidden="true">{% icon "mail" %}</span>
+                <span class="contact-email__body">
+                  <span class="contact-email__label">Gmail</span>
+                  <span class="contact-email__value">{{ profile.email }}</span>
+                </span>
+              </a>
+              <div class="contact-card__actions">
+                <a class="btn btn--primary contact-card__cta" href="mailto:{{ profile.email }}" data-magnetic="0.16">
+                  {% icon "mail" %} Email me {% icon "arrow-right" %}
+                </a>
+              </div>
+            </div>
+          </div>
         {% endif %}
-        {% if profile.phone %}
-          <li>
-            <span class="contact-link">
-              <span class="contact-link__icon">{% icon "phone" %}</span>
-              <span class="contact-link__text">
-                <span class="contact-link__label">Phone</span>
-                <span class="contact-link__value">{{ profile.phone }}</span>
-              </span>
-            </span>
-          </li>
+
+        {% if profile.linkedin_url or profile.github_url or profile.phone or profile.other_url %}
+          <div class="contact-channels">
+            {% if profile.linkedin_url %}
+              <a class="contact-channel contact-channel--linkedin" href="{{ profile.linkedin_url }}" target="_blank" rel="noopener noreferrer">
+                <span class="contact-channel__icon" aria-hidden="true">{% icon "linkedin" %}</span>
+                <span class="contact-channel__body">
+                  <span class="contact-channel__label">LinkedIn</span>
+                  <span class="contact-channel__value">Let's connect professionally</span>
+                </span>
+                <span class="contact-channel__arrow" aria-hidden="true">{% icon "arrow-up-right" %}</span>
+                <span class="visually-hidden">(opens in a new tab)</span>
+              </a>
+            {% endif %}
+
+            {% if profile.github_url %}
+              <a class="contact-channel contact-channel--github" href="{{ profile.github_url }}" target="_blank" rel="noopener noreferrer">
+                <span class="contact-channel__icon" aria-hidden="true">{% icon "github" %}</span>
+                <span class="contact-channel__body">
+                  <span class="contact-channel__label">GitHub</span>
+                  <span class="contact-channel__value">Explore my projects and code</span>
+                </span>
+                <span class="contact-channel__arrow" aria-hidden="true">{% icon "arrow-up-right" %}</span>
+                <span class="visually-hidden">(opens in a new tab)</span>
+              </a>
+            {% endif %}
+
+            {% if profile.phone %}
+              <div class="contact-channel contact-channel--static">
+                <span class="contact-channel__icon" aria-hidden="true">{% icon "phone" %}</span>
+                <span class="contact-channel__body">
+                  <span class="contact-channel__label">Phone</span>
+                  <span class="contact-channel__value">{{ profile.phone }}</span>
+                </span>
+              </div>
+            {% endif %}
+
+            {% if profile.other_url %}
+              <a class="contact-channel contact-channel--other" href="{{ profile.other_url }}" target="_blank" rel="noopener noreferrer">
+                <span class="contact-channel__icon" aria-hidden="true">{% icon "link" %}</span>
+                <span class="contact-channel__body">
+                  <span class="contact-channel__label">{{ profile.other_url_label|default:"Profile" }}</span>
+                  <span class="contact-channel__value">View profile</span>
+                </span>
+                <span class="contact-channel__arrow" aria-hidden="true">{% icon "arrow-up-right" %}</span>
+                <span class="visually-hidden">(opens in a new tab)</span>
+              </a>
+            {% endif %}
+          </div>
         {% endif %}
-        {% if profile.github_url %}
-          <li>
-            <a class="contact-link" href="{{ profile.github_url }}" target="_blank" rel="noopener noreferrer">
-              <span class="contact-link__icon">{% icon "link" %}</span>
-              <span class="contact-link__text">
-                <span class="contact-link__label">GitHub</span>
-                <span class="contact-link__value">View profile {% icon "arrow-up-right" %}<span class="visually-hidden"> on GitHub (opens in a new tab)</span></span>
-              </span>
-            </a>
-          </li>
-        {% endif %}
-        {% if profile.linkedin_url %}
-          <li>
-            <a class="contact-link" href="{{ profile.linkedin_url }}" target="_blank" rel="noopener noreferrer">
-              <span class="contact-link__icon">{% icon "link" %}</span>
-              <span class="contact-link__text">
-                <span class="contact-link__label">LinkedIn</span>
-                <span class="contact-link__value">View profile {% icon "arrow-up-right" %}<span class="visually-hidden"> on LinkedIn (opens in a new tab)</span></span>
-              </span>
-            </a>
-          </li>
-        {% endif %}
-        {% if profile.other_url %}
-          <li>
-            <a class="contact-link" href="{{ profile.other_url }}" target="_blank" rel="noopener noreferrer">
-              <span class="contact-link__icon">{% icon "link" %}</span>
-              <span class="contact-link__text">
-                <span class="contact-link__label">{{ profile.other_url_label|default:"Profile" }}</span>
-                <span class="contact-link__value">View profile {% icon "arrow-up-right" %}<span class="visually-hidden"> (opens in a new tab)</span></span>
-              </span>
-            </a>
-          </li>
-        {% endif %}
-      </ul>
+      </div>
     {% else %}
-      <div class="empty-note">
+      <div class="empty-note reveal">
         <h3 class="empty-note__title">Contact details are not published yet</h3>
         <p>Add an email address or profile links in the admin panel under <strong>Site profile</strong>, and they will appear here automatically.</p>
+      </div>
+    {% endif %}
+
+    {% if contact_form %}
+      <div class="contact-form-panel reveal">
+        <div class="contact-form-panel__head">
+          <h3 class="contact-form-panel__title">Send a message</h3>
+          <p class="contact-form-panel__text">Prefer a form? Messages sent here are saved securely and appear in the admin inbox.</p>
+        </div>
+        {% if contact_sent %}
+          <p class="contact-form__success" role="status">Thanks — your message has been sent. I&rsquo;ll get back to you soon.</p>
+        {% endif %}
+        <form class="contact-form" method="post" action="{% url 'portfolio:home' %}">
+          {% csrf_token %}
+          {% if contact_form.non_field_errors %}
+            <p class="contact-form__errors" role="alert">{{ contact_form.non_field_errors }}</p>
+          {% endif %}
+          <div class="contact-form__row">
+            <div class="contact-form__field">
+              <label for="{{ contact_form.name.id_for_label }}">{{ contact_form.name.label }}</label>
+              {{ contact_form.name }}
+              {{ contact_form.name.errors }}
+            </div>
+            <div class="contact-form__field">
+              <label for="{{ contact_form.email.id_for_label }}">{{ contact_form.email.label }}</label>
+              {{ contact_form.email }}
+              {{ contact_form.email.errors }}
+            </div>
+          </div>
+          <div class="contact-form__field">
+            <label for="{{ contact_form.subject.id_for_label }}">{{ contact_form.subject.label }}</label>
+            {{ contact_form.subject }}
+            {{ contact_form.subject.errors }}
+          </div>
+          <div class="contact-form__field">
+            <label for="{{ contact_form.message.id_for_label }}">{{ contact_form.message.label }}</label>
+            {{ contact_form.message }}
+            {{ contact_form.message.errors }}
+          </div>
+          <div class="contact-form__field visually-hidden-honeypot" aria-hidden="true">
+            <label>Company <input type="text" name="company" tabindex="-1" autocomplete="off"></label>
+          </div>
+          <button class="btn btn--primary contact-form__submit" type="submit" data-magnetic="0.12">{% icon "send" %} Send message</button>
+        </form>
       </div>
     {% endif %}
   </div>

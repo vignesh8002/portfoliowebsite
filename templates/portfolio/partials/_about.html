@@ -1,8 +1,67 @@
+{% load portfolio_tags %}
 {% if profile.about %}
 <section class="section" id="about" aria-labelledby="about-title">
   <div class="container">
     {% include 'portfolio/partials/_section_head.html' with index=section_numbers.about label="About" title="About me" heading_id="about-title" %}
-    <div class="about__body prose">{{ profile.about|linebreaks }}</div>
+    <div class="about__layout">
+      <div class="about__panel reveal">
+        <div class="about__body prose">{{ profile.about|linebreaks }}</div>
+      </div>
+
+      <aside class="about__card reveal" aria-label="Profile at a glance">
+        <span class="about__card-glow" aria-hidden="true"></span>
+
+        <div class="about__card-head">
+          {% if profile.photo %}
+            <img class="about__photo" src="{{ profile.photo.url }}" alt="Profile photograph of {{ profile.name }}" width="109" height="109">
+          {% else %}
+            <span class="about__monogram" aria-hidden="true">{{ profile.name|initials }}</span>
+          {% endif %}
+          <div class="about__card-id">
+            <p class="about__card-name">{{ profile.name|default:"Portfolio" }}</p>
+            {% if profile.headline %}<p class="about__card-role">{{ profile.headline }}</p>{% endif %}
+          </div>
+        </div>
+
+        {% if education %}
+          <dl class="about__facts">
+            <div class="about__fact">
+              <dt>Programme</dt>
+              <dd>{{ education.0.degree }}</dd>
+            </div>
+            <div class="about__fact">
+              <dt>Institution</dt>
+              <dd>{{ education.0.institution }}</dd>
+            </div>
+            <div class="about__fact">
+              <dt>Status</dt>
+              <dd>
+                <span class="about__status">
+                  <span class="about__status-dot" aria-hidden="true"></span>
+                  {% if education.0.end_date %}
+                    {{ education.0.start_date|date:"Y" }} – {{ education.0.end_date|date:"Y" }}
+                  {% else %}
+                    {{ education.0.start_date|date:"Y" }} – Present
+                  {% endif %}
+                </span>
+              </dd>
+            </div>
+          </dl>
+        {% endif %}
+
+        {% if profile.highlights %}
+          <ul class="about__highlights">
+            {% for line in profile.highlights.splitlines %}{% if line %}<li>{{ line }}</li>{% endif %}{% endfor %}
+          </ul>
+        {% endif %}
+
+        {% if profile.resume %}
+          <a class="btn btn--secondary btn--sm about__card-cta" href="{{ profile.resume.url }}" download data-magnetic="0.14">
+            {% icon "download" %} Download resume
+          </a>
+        {% endif %}
+      </aside>
+    </div>
   </div>
 </section>
 {% endif %}

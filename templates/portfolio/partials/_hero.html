@@ -1,37 +1,152 @@
 {% load portfolio_tags %}
 <section class="hero" aria-labelledby="hero-title">
+  <canvas class="hero__stars" data-starfield aria-hidden="true"></canvas>
+  <div class="hero__glow hero__glow--cyan" aria-hidden="true"></div>
+  <div class="hero__glow hero__glow--lime" aria-hidden="true"></div>
+  <div class="hero__earth" aria-hidden="true"></div>
+
+  <div class="hero__comms" aria-hidden="true">
+    <svg class="hero__comms-svg" viewBox="0 0 220 240" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <g class="hero__waves" stroke="currentColor">
+        <path class="hero__wave hero__wave--1" d="M58 18a34 34 0 0 1 22 12"/>
+        <path class="hero__wave hero__wave--2" d="M50 8a50 50 0 0 1 34 20"/>
+        <path class="hero__wave hero__wave--3" d="M42 0a66 66 0 0 1 44 28"/>
+      </g>
+      <g stroke="currentColor">
+        <path d="M70 30 52 210M70 30l18 180M61 90h18M57 130h26M53 170h34M66 55h8M63 120h14"/>
+      </g>
+      <g stroke="currentColor">
+        <ellipse cx="168" cy="158" rx="44" ry="17" transform="rotate(-26 168 158)"/>
+        <path d="M168 158 138 128M168 158l52-20M150 176l10 36M162 180l4 34"/>
+      </g>
+      <circle cx="138" cy="128" r="4" fill="currentColor" stroke="none"/>
+    </svg>
+  </div>
+
   <div class="container hero__inner">
     {% if profile.name %}
-      <p class="eyebrow">
-        {% if profile.location %}
-          <span class="eyebrow__label">{% icon "pin" %} {{ profile.location }}</span>
-        {% else %}
-          <span class="eyebrow__label">Engineering portfolio</span>
-        {% endif %}
-      </p>
-      <h1 class="hero__name" id="hero-title">{{ profile.name }}</h1>
-      {% if profile.headline %}<p class="hero__headline">{{ profile.headline }}</p>{% endif %}
-      {% if profile.intro %}<p class="hero__intro">{{ profile.intro }}</p>{% endif %}
+      <div class="hero__copy">
+        <p class="hero__badge">
+          <span class="hero__badge-dot" aria-hidden="true"></span>
+          {% if education %}
+            ECE Student <span aria-hidden="true">•</span> {{ education.0.institution }}
+          {% elif profile.location %}
+            {% icon "pin" %} {{ profile.location }}
+          {% else %}
+            Engineering portfolio
+          {% endif %}
+        </p>
+        <h1 class="hero__title" id="hero-title">
+          <span class="hero__hi">Hi, I&rsquo;m</span>
+          <span class="hero__name">{{ profile.name }}</span>
+        </h1>
+        {% if profile.headline %}<p class="hero__headline">{{ profile.headline }}</p>{% endif %}
+        <p class="hero__tagline">{{ profile.tagline|default:"Innovating Today, Connecting Tomorrow" }}</p>
+        {% if profile.intro %}<p class="hero__intro">{{ profile.intro }}</p>{% endif %}
 
-      <div class="hero__actions">
-        {% if profile.email %}
-          <a class="btn btn--primary" href="mailto:{{ profile.email }}">{% icon "mail" %} Get in touch</a>
-        {% else %}
-          <a class="btn btn--primary" href="#contact">{% icon "mail" %} Get in touch</a>
-        {% endif %}
-        {% if projects %}
-          <a class="btn btn--secondary" href="#projects">View projects {% icon "arrow-right" %}</a>
-        {% endif %}
-        {% if profile.resume %}
-          <a class="btn btn--ghost" href="{{ profile.resume.url }}" download>{% icon "download" %} Download resume</a>
+        <div class="hero__actions">
+          {% if projects %}
+            <a class="btn btn--primary" href="#projects" data-magnetic="0.16">{% icon "rocket" %} Explore My Work {% icon "arrow-right" %}</a>
+          {% elif profile.email %}
+            <a class="btn btn--primary" href="mailto:{{ profile.email }}" data-magnetic="0.16">{% icon "mail" %} Get in touch</a>
+          {% else %}
+            <a class="btn btn--primary" href="#contact" data-magnetic="0.16">{% icon "mail" %} Get in touch</a>
+          {% endif %}
+          {% if profile.resume %}
+            <a class="btn btn--ghost" href="{{ profile.resume.url }}" download data-magnetic="0.14">{% icon "download" %} Download Resume</a>
+          {% endif %}
+        </div>
+
+        {% if profile.github_url or profile.linkedin_url or profile.email %}
+          <ul class="hero__socials" aria-label="Social profiles">
+            {% if profile.github_url %}
+              <li><a class="hero__social" href="{{ profile.github_url }}" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)" title="GitHub">{% icon "github" %}</a></li>
+            {% endif %}
+            {% if profile.linkedin_url %}
+              <li><a class="hero__social" href="{{ profile.linkedin_url }}" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn (opens in a new tab)" title="LinkedIn">{% icon "linkedin" %}</a></li>
+            {% endif %}
+            {% if profile.email %}
+              <li><a class="hero__social" href="mailto:{{ profile.email }}" aria-label="Email {{ profile.email }}" title="Email">{% icon "mail" %}</a></li>
+            {% endif %}
+          </ul>
         {% endif %}
       </div>
+
+      <div class="hero__stage{% if profile.photo %} has-photo{% endif %}" aria-hidden="true">
+        {% if profile.photo %}
+          <span class="hero__portrait"><img src="{{ profile.photo.url }}" alt="" width="236" height="236" loading="lazy"></span>
+        {% endif %}
+        {% if education %}
+          <div class="hero__edu-card">
+            <span class="hero__edu-icon">{% icon "grad-cap" %}</span>
+            <span class="hero__edu-body">
+              <strong>{{ education.0.institution|truncatechars:30 }}</strong>
+              <span>{{ education.0.degree|truncatechars:42 }}</span>
+            </span>
+          </div>
+          <p class="hero__motto">{{ profile.motto|default:"Build • Learn • Grow" }}</p>
+        {% endif %}
+
+        <div class="chip-scene" data-chip-scene>
+          <div class="chip-scene__aura"></div>
+          <div class="chip-scene__orbit chip-scene__orbit--outer"></div>
+          <div class="chip-scene__orbit chip-scene__orbit--inner"></div>
+
+          <div class="chip-stage">
+            <div class="chip-platform">
+              <span class="chip-platform__ring"></span>
+              <span class="chip-platform__core"></span>
+            </div>
+
+            <div class="chip">
+              <div class="chip__pins chip__pins--left" aria-hidden="true">
+                <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+              </div>
+              <div class="chip__pins chip__pins--right" aria-hidden="true">
+                <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+              </div>
+              <div class="chip__pins chip__pins--top" aria-hidden="true">
+                <span></span><span></span><span></span><span></span><span></span><span></span>
+              </div>
+              <div class="chip__pins chip__pins--bottom" aria-hidden="true">
+                <span></span><span></span><span></span><span></span><span></span><span></span>
+              </div>
+
+              <div class="chip__body">
+                <span class="chip__corner chip__corner--tl"></span>
+                <span class="chip__corner chip__corner--tr"></span>
+                <span class="chip__corner chip__corner--bl"></span>
+                <span class="chip__corner chip__corner--br"></span>
+
+                <div class="chip__die">
+                  <span class="chip__grid"></span>
+                  <span class="chip__monogram">{{ profile.chip_label|default:"ECE" }}</span>
+                  <span class="chip__caption">B.E. ECE &middot; {% now "Y" %}</span>
+                </div>
+
+                <span class="chip__led chip__led--cyan"></span>
+                <span class="chip__led chip__led--lime"></span>
+                <span class="chip__sheen"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="chip-badge chip-badge--one"><span class="chip-badge__dot"></span>{{ profile.hero_badge_1|default:"Embedded Systems" }}</div>
+          <div class="chip-badge chip-badge--two"><span class="chip-badge__dot"></span>{{ profile.hero_badge_2|default:"Digital Circuits" }}</div>
+          <div class="chip-badge chip-badge--three"><span class="chip-badge__dot"></span>{{ profile.hero_badge_3|default:"AI for Engineering" }}</div>
+        </div>
+      </div>
     {% else %}
-      <p class="eyebrow"><span class="eyebrow__label">Portfolio</span></p>
-      <h1 class="hero__name" id="hero-title">Your portfolio is ready to fill in</h1>
-      <p class="hero__intro">No content has been published yet. Sign in to the admin panel to add your profile, projects, skills and more — every section on this page updates automatically.</p>
-      <div class="hero__actions">
-        <a class="btn btn--primary" href="{% url 'admin:index' %}">Open admin panel {% icon "arrow-up-right" %}</a>
+      <div class="hero__copy hero__copy--empty">
+        <p class="hero__badge"><span class="hero__badge-dot" aria-hidden="true"></span>Portfolio</p>
+        <h1 class="hero__title" id="hero-title">
+          <span class="hero__hi">Welcome</span>
+          <span class="hero__name">Your portfolio is ready to fill in</span>
+        </h1>
+        <p class="hero__intro">No content has been published yet. Sign in to the admin panel to add your profile, projects, skills and more — every section on this page updates automatically.</p>
+        <div class="hero__actions">
+          <a class="btn btn--primary" href="{% url 'admin:index' %}">Open admin panel {% icon "arrow-up-right" %}</a>
+        </div>
       </div>
     {% endif %}
   </div>

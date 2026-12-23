@@ -1,5 +1,5 @@
 {% load portfolio_tags %}
-<article class="project-card" aria-labelledby="project-{{ project.pk }}-title">
+<article class="project-card reveal" aria-labelledby="project-{{ project.pk }}-title">
   <a class="project-card__media" href="{{ project.get_absolute_url }}" tabindex="-1" aria-hidden="true">
     {% if project.image %}
       <img src="{{ project.image.url }}" alt="" loading="lazy" decoding="async" width="640" height="360">
@@ -9,6 +9,7 @@
         <span class="project-card__placeholder-index">{{ index|stringformat:"02d" }}</span>
       </span>
     {% endif %}
+    <span class="project-card__view" aria-hidden="true">View project {% icon "arrow-up-right" %}</span>
   </a>
   <div class="project-card__body">
     <div class="project-card__meta">

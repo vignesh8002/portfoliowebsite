@@ -1,0 +1,127 @@
+{% extends 'dashboard/base.html' %}
+{% load portfolio_tags %}
+
+{% block dashboard_page_title %}Profile{% endblock %}
+{% block dashboard_heading %}Edit profile{% endblock %}
+
+{% block dashboard_content %}
+  <section class="dashboard-panel dashboard-form-panel" aria-labelledby="profile-form-heading">
+    <h2 class="visually-hidden" id="profile-form-heading">Edit site profile</h2>
+    <p class="dashboard-panel__foot dashboard-form-intro">Everything here updates the public portfolio immediately. Blank hero/CTA fields fall back to the current defaults.</p>
+
+    {% if form.non_field_errors %}
+      <div class="dashboard-form-errors" role="alert">{{ form.non_field_errors }}</div>
+    {% endif %}
+
+    <form method="post" enctype="multipart/form-data" class="dashboard-crud-form" novalidate>
+      {% csrf_token %}
+      <h3 class="dashboard-form-section">Identity</h3>
+        <div class="dashboard-field">
+          <label for="{{ form.name.id_for_label }}">{{ form.name.label }}</label>
+          {% include 'dashboard/partials/_form_field.html' with field=form.name %}
+        </div>
+        <div class="dashboard-field">
+          <label for="{{ form.headline.id_for_label }}">{{ form.headline.label }}</label>
+          {% include 'dashboard/partials/_form_field.html' with field=form.headline %}
+        </div>
+        <div class="dashboard-field">
+          <label for="{{ form.location.id_for_label }}">{{ form.location.label }}</label>
+          {% include 'dashboard/partials/_form_field.html' with field=form.location %}
+        </div>
+
+      <h3 class="dashboard-form-section">Profile photograph</h3>
+      {% if form.instance.photo %}
+        <p><img class="dashboard-current-photo" src="{{ form.instance.photo.url }}" alt="Current profile photograph of {{ form.instance.name|default:'the site owner' }}" width="96" height="96"></p>
+      {% endif %}
+      <div class="dashboard-field">
+        <label for="{{ form.photo.id_for_label }}">{{ form.photo.label }}</label>
+        {% include 'dashboard/partials/_form_field.html' with field=form.photo %}
+      </div>
+      <h3 class="dashboard-form-section">Hero</h3>
+        <div class="dashboard-field">
+          <label for="{{ form.tagline.id_for_label }}">{{ form.tagline.label }}</label>
+          {% include 'dashboard/partials/_form_field.html' with field=form.tagline %}
+        </div>
+        <div class="dashboard-field">
+          <label for="{{ form.motto.id_for_label }}">{{ form.motto.label }}</label>
+          {% include 'dashboard/partials/_form_field.html' with field=form.motto %}
+        </div>
+        <div class="dashboard-field">
+          <label for="{{ form.chip_label.id_for_label }}">{{ form.chip_label.label }}</label>
+          {% include 'dashboard/partials/_form_field.html' with field=form.chip_label %}
+        </div>
+        <div class="dashboard-field">
+          <label for="{{ form.hero_badge_1.id_for_label }}">{{ form.hero_badge_1.label }}</label>
+          {% include 'dashboard/partials/_form_field.html' with field=form.hero_badge_1 %}
+        </div>
+        <div class="dashboard-field">
+          <label for="{{ form.hero_badge_2.id_for_label }}">{{ form.hero_badge_2.label }}</label>
+          {% include 'dashboard/partials/_form_field.html' with field=form.hero_badge_2 %}
+        </div>
+        <div class="dashboard-field">
+          <label for="{{ form.hero_badge_3.id_for_label }}">{{ form.hero_badge_3.label }}</label>
+          {% include 'dashboard/partials/_form_field.html' with field=form.hero_badge_3 %}
+        </div>
+        <div class="dashboard-field">
+          <label for="{{ form.intro.id_for_label }}">{{ form.intro.label }}</label>
+          {% include 'dashboard/partials/_form_field.html' with field=form.intro %}
+        </div>
+      <h3 class="dashboard-form-section">About &amp; showcase</h3>
+        <div class="dashboard-field">
+          <label for="{{ form.about.id_for_label }}">{{ form.about.label }}</label>
+          {% include 'dashboard/partials/_form_field.html' with field=form.about %}
+        </div>
+        <div class="dashboard-field">
+          <label for="{{ form.highlights.id_for_label }}">{{ form.highlights.label }}</label>
+          {% include 'dashboard/partials/_form_field.html' with field=form.highlights %}
+        </div>
+        <div class="dashboard-field">
+          <label for="{{ form.cta_title.id_for_label }}">{{ form.cta_title.label }}</label>
+          {% include 'dashboard/partials/_form_field.html' with field=form.cta_title %}
+        </div>
+        <div class="dashboard-field">
+          <label for="{{ form.cta_text.id_for_label }}">{{ form.cta_text.label }}</label>
+          {% include 'dashboard/partials/_form_field.html' with field=form.cta_text %}
+        </div>
+      <h3 class="dashboard-form-section">Contact &amp; social links</h3>
+        <div class="dashboard-field">
+          <label for="{{ form.email.id_for_label }}">{{ form.email.label }}</label>
+          {% include 'dashboard/partials/_form_field.html' with field=form.email %}
+        </div>
+        <div class="dashboard-field">
+          <label for="{{ form.phone.id_for_label }}">{{ form.phone.label }}</label>
+          {% include 'dashboard/partials/_form_field.html' with field=form.phone %}
+        </div>
+        <div class="dashboard-field">
+          <label for="{{ form.linkedin_url.id_for_label }}">{{ form.linkedin_url.label }}</label>
+          {% include 'dashboard/partials/_form_field.html' with field=form.linkedin_url %}
+        </div>
+        <div class="dashboard-field">
+          <label for="{{ form.github_url.id_for_label }}">{{ form.github_url.label }}</label>
+          {% include 'dashboard/partials/_form_field.html' with field=form.github_url %}
+        </div>
+        <div class="dashboard-field">
+          <label for="{{ form.other_url.id_for_label }}">{{ form.other_url.label }}</label>
+          {% include 'dashboard/partials/_form_field.html' with field=form.other_url %}
+        </div>
+        <div class="dashboard-field">
+          <label for="{{ form.other_url_label.id_for_label }}">{{ form.other_url_label.label }}</label>
+          {% include 'dashboard/partials/_form_field.html' with field=form.other_url_label %}
+        </div>
+
+      <h3 class="dashboard-form-section">Resume</h3>
+      {% if form.instance.resume %}
+        <p class="dashboard-muted">Current resume: <a href="{{ form.instance.resume.url }}">{{ form.instance.resume.name }}</a></p>
+      {% endif %}
+      <div class="dashboard-field">
+        <label for="{{ form.resume.id_for_label }}">{{ form.resume.label }}</label>
+        {% include 'dashboard/partials/_form_field.html' with field=form.resume %}
+      </div>
+
+      <div class="dashboard-form-actions">
+        <button class="btn btn--primary" type="submit">{% icon "check" %} Save profile</button>
+        <a class="btn btn--secondary" href="{% url 'dashboard:overview' %}">Cancel</a>
+      </div>
+    </form>
+  </section>
+{% endblock %}

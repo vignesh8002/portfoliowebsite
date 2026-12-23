@@ -1,0 +1,61 @@
+{% extends 'dashboard/base.html' %}
+{% load portfolio_tags %}
+
+{% block dashboard_page_title %}Website settings{% endblock %}
+{% block dashboard_heading %}Website settings{% endblock %}
+
+{% block dashboard_content %}
+  <section class="dashboard-panel dashboard-form-panel" aria-labelledby="settings-form-heading">
+    <h2 class="visually-hidden" id="settings-form-heading">Website SEO and sharing settings</h2>
+    <p class="dashboard-panel__foot dashboard-form-intro">Blank fields keep the current automatic defaults (name + headline title, generated description). Project pages keep their own titles regardless.</p>
+
+    {% if form.non_field_errors %}
+      <div class="dashboard-form-errors" role="alert">{{ form.non_field_errors }}</div>
+    {% endif %}
+
+    <form method="post" enctype="multipart/form-data" class="dashboard-crud-form" novalidate>
+      {% csrf_token %}
+
+      <h3 class="dashboard-form-section">Search results</h3>
+      <div class="dashboard-field">
+        <label for="{{ form.seo_title.id_for_label }}">{{ form.seo_title.label }}</label>
+        {% include 'dashboard/partials/_form_field.html' with field=form.seo_title %}
+      </div>
+      <div class="dashboard-field">
+        <label for="{{ form.seo_description.id_for_label }}">{{ form.seo_description.label }}</label>
+        {% include 'dashboard/partials/_form_field.html' with field=form.seo_description %}
+      </div>
+
+      <h3 class="dashboard-form-section">Social sharing (Open Graph)</h3>
+      <div class="dashboard-field">
+        <label for="{{ form.og_title.id_for_label }}">{{ form.og_title.label }}</label>
+        {% include 'dashboard/partials/_form_field.html' with field=form.og_title %}
+      </div>
+      <div class="dashboard-field">
+        <label for="{{ form.og_description.id_for_label }}">{{ form.og_description.label }}</label>
+        {% include 'dashboard/partials/_form_field.html' with field=form.og_description %}
+      </div>
+      {% if form.instance.og_image %}
+        <p><img class="dashboard-current-og" src="{{ form.instance.og_image.url }}" alt="Current Open Graph share image" width="320" height="168"></p>
+      {% endif %}
+      <div class="dashboard-field">
+        <label for="{{ form.og_image.id_for_label }}">{{ form.og_image.label }}</label>
+        {% include 'dashboard/partials/_form_field.html' with field=form.og_image %}
+      </div>
+
+      <h3 class="dashboard-form-section">Favicon</h3>
+      {% if form.instance.favicon %}
+        <p class="dashboard-muted">Current favicon: <a href="{{ form.instance.favicon.url }}">{{ form.instance.favicon.name }}</a></p>
+      {% endif %}
+      <div class="dashboard-field">
+        <label for="{{ form.favicon.id_for_label }}">{{ form.favicon.label }}</label>
+        {% include 'dashboard/partials/_form_field.html' with field=form.favicon %}
+      </div>
+
+      <div class="dashboard-form-actions">
+        <button class="btn btn--primary" type="submit">{% icon "check" %} Save settings</button>
+        <a class="btn btn--secondary" href="{% url 'dashboard:overview' %}">Cancel</a>
+      </div>
+    </form>
+  </section>
+{% endblock %}

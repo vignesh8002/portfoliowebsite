@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% load portfolio_tags %}
+
+{% block title %}Page not found — {{ profile.name|default:"Portfolio" }}{% endblock %}
+{% block meta_description %}The page you requested could not be found.{% endblock %}
+
+{% block content %}
+<section class="section error-page" aria-labelledby="error-title">
+  <div class="container error-page__inner">
+    <p class="error-page__code" aria-hidden="true">404</p>
+    <h1 class="error-page__title" id="error-title">Page not found</h1>
+    <p class="error-page__text">The page you’re looking for doesn’t exist or has moved. Head back home, or jump straight to the projects.</p>
+    <div class="hero__actions error-page__actions">
+      <a class="btn btn--primary" href="{% url 'portfolio:home' %}">{% icon "home" %} Back to home</a>
+      <a class="btn btn--secondary" href="{% url 'portfolio:home' %}#projects">View projects {% icon "arrow-right" %}</a>
+      <a class="btn btn--ghost" href="{% url 'portfolio:home' %}#contact">Contact me</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

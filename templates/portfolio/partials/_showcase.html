@@ -1,0 +1,158 @@
+{% load portfolio_tags %}
+{% if education or showcase_skill_groups or projects or certifications or achievements %}
+<section class="showcase" aria-label="Portfolio highlights">
+  <div class="container">
+    <div class="showcase__grid">
+
+      {% if education %}
+        <article class="showcase-card showcase-card--education reveal">
+          <header class="showcase-card__head">
+            <span class="showcase-card__icon showcase-card__icon--violet" aria-hidden="true">{% icon "grad-cap" %}</span>
+            <h2 class="showcase-card__title">Education</h2>
+          </header>
+          <div class="showcase-edu">
+            <span class="showcase-edu__tile" aria-hidden="true">
+              <span class="showcase-edu__tile-icon">{% icon "grad-cap" %}</span>
+              <span class="showcase-edu__tile-name">{{ education.0.institution|initials }}</span>
+            </span>
+            <div class="showcase-edu__body">
+              <h3 class="showcase-edu__name">{{ education.0.institution }}</h3>
+              <p class="showcase-edu__degree">{{ education.0.degree }}</p>
+              <p class="showcase-edu__dates">
+                {{ education.0.start_date|date:"Y" }} –
+                {% if education.0.end_date %}{{ education.0.end_date|date:"Y" }}{% else %}Present{% endif %}
+              </p>
+            </div>
+          </div>
+          {% if education_cgpas %}
+            <ul class="showcase-cgpas">
+              {% for label, value in education_cgpas %}
+                <li class="showcase-cgpa">
+                  <span class="showcase-cgpa__label">{{ label }} CGPA</span>
+                  <strong class="showcase-cgpa__value">{{ value }}</strong>
+                </li>
+              {% endfor %}
+            </ul>
+          {% endif %}
+        </article>
+      {% endif %}
+
+      {% if showcase_skill_groups %}
+        <article class="showcase-card showcase-card--skills reveal">
+          <header class="showcase-card__head">
+            <span class="showcase-card__icon showcase-card__icon--violet" aria-hidden="true">{% icon "gear" %}</span>
+            <h2 class="showcase-card__title">Technical Skills</h2>
+          </header>
+          {% for group in showcase_skill_groups %}
+            <div class="showcase-skills">
+              <h3 class="showcase-skills__label">{{ group.label }}</h3>
+              <ul class="showcase-skills__list">
+                {% for skill in group.skills %}
+                  <li class="skill-badge"><span class="skill-badge__dot" aria-hidden="true"></span>{{ skill.name }}</li>
+                {% endfor %}
+              </ul>
+            </div>
+          {% endfor %}
+        </article>
+      {% endif %}
+
+      {% if projects %}
+        <article class="showcase-card showcase-card--projects reveal">
+          <header class="showcase-card__head">
+            <span class="showcase-card__icon showcase-card__icon--violet" aria-hidden="true">{% icon "folder" %}</span>
+            <h2 class="showcase-card__title">My Projects</h2>
+            <a class="showcase-card__more" href="#projects">View All {% icon "arrow-right" %}</a>
+          </header>
+          <div class="showcase-tiles">
+            {% for project in projects|slice:":3" %}
+              <a class="project-tile project-tile--{{ forloop.counter0|add:1 }}" href="{{ project.get_absolute_url }}">
+                <span class="project-tile__icon" aria-hidden="true">
+                  {% if forloop.counter0 == 0 %}{% icon "shield-check" %}{% elif forloop.counter0 == 1 %}{% icon "users" %}{% else %}{% icon "code" %}{% endif %}
+                </span>
+                <span class="project-tile__title">{{ project.title }}</span>
+                <span class="project-tile__meta">{{ project.date|date:"M Y" }} &middot; {{ project.get_category_display }}</span>
+                <span class="project-tile__cta">View {% icon "arrow-up-right" %}</span>
+              </a>
+            {% endfor %}
+          </div>
+        </article>
+      {% endif %}
+
+      {% if certifications %}
+        <article class="showcase-card showcase-card--certs reveal">
+          <header class="showcase-card__head">
+            <span class="showcase-card__icon showcase-card__icon--violet" aria-hidden="true">{% icon "trophy" %}</span>
+            <h2 class="showcase-card__title">Certifications</h2>
+            <a class="showcase-card__more" href="#certifications">View All {% icon "arrow-right" %}</a>
+          </header>
+          <ul class="showcase-certs">
+            {% for cert in certifications|slice:":3" %}
+              <li>
+                <div class="showcase-cert">
+                  <span class="showcase-cert__tile" aria-hidden="true">{% icon "award" %}</span>
+                  <span class="showcase-cert__body">
+                    <strong class="showcase-cert__name">{{ cert.name }}{% if cert.issuer %} — {{ cert.issuer }}{% endif %}</strong>
+                    {% if cert.date %}<span class="showcase-cert__date">{{ cert.date|date:"j M Y" }}</span>{% endif %}
+                    {% if cert.description %}<span class="showcase-cert__desc">{{ cert.description|truncatechars:110 }}</span>{% endif %}
+                    {% if cert.certificate_file %}
+                      <a class="icon-link showcase-cert__view" href="{{ cert.certificate_file.url }}" data-certificate-viewer data-title="{{ cert.name }}{% if cert.issuer %} — {{ cert.issuer }}{% endif %}">{% icon "eye" %} View certificate<span class="visually-hidden">: {{ cert.name }}</span></a>
+                    {% endif %}
+                    {% if cert.credential_url %}
+                      <a class="icon-link showcase-cert__view" href="{{ cert.credential_url }}" target="_blank" rel="noopener noreferrer">Verify credential {% icon "arrow-up-right" %}<span class="visually-hidden">: {{ cert.name }} (opens in a new tab)</span></a>
+                    {% endif %}
+                  </span>
+                </div>
+              </li>
+            {% endfor %}
+          </ul>
+        </article>
+      {% endif %}
+    </div>
+
+    <div class="showcase__strip">
+      {% if achievements %}
+        <article class="showcase-card showcase-card--achievements reveal">
+          <header class="showcase-card__head">
+            <span class="showcase-card__icon showcase-card__icon--amber" aria-hidden="true">{% icon "star" %}</span>
+            <h2 class="showcase-card__title">Achievements</h2>
+          </header>
+          <ul class="showcase-achievements">
+            {% for item in achievements|slice:":2" %}
+              <li class="showcase-achievement">
+                <span class="showcase-achievement__icon" aria-hidden="true">{% icon "trophy" %}</span>
+                <span class="showcase-achievement__body">
+                  <strong>{{ item.title }}</strong>
+                  {% if item.description %}<span>{{ item.description|truncatechars:120 }}</span>{% endif %}
+                  {% if item.date %}<time datetime="{{ item.date|date:'Y-m-d' }}">{{ item.date|date:"j M Y" }}</time>{% endif %}
+                  {% if item.certificate_file %}
+                    <a class="icon-link showcase-achievement__view" href="{{ item.certificate_file.url }}" data-certificate-viewer data-title="{{ item.title }}">{% icon "eye" %} View certificate<span class="visually-hidden">: {{ item.title }}</span></a>
+                  {% endif %}
+                </span>
+              </li>
+            {% endfor %}
+          </ul>
+        </article>
+      {% endif %}
+
+      <article class="showcase-card showcase-card--cta reveal">
+        <span class="showcase-cta__art" aria-hidden="true">
+          <svg viewBox="0 0 120 72" fill="none" stroke-linecap="round">
+            <defs>
+              <linearGradient id="infinity-grad" x1="0" y1="0" x2="120" y2="72" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#a78bfa"/><stop offset="0.55" stop-color="#818cf8"/><stop offset="1" stop-color="#22d3ee"/>
+              </linearGradient>
+            </defs>
+            <ellipse cx="38" cy="36" rx="28" ry="20" transform="rotate(-24 38 36)" stroke="url(#infinity-grad)" stroke-width="7"/>
+            <ellipse cx="82" cy="36" rx="28" ry="20" transform="rotate(-24 82 36)" stroke="url(#infinity-grad)" stroke-width="7" opacity="0.75"/>
+          </svg>
+        </span>
+        <div class="showcase-cta__body">
+          <h2 class="showcase-card__title">{{ profile.cta_title|default:"Let's Innovate Together" }}</h2>
+          <p>{{ profile.cta_text|default:"Open to new opportunities in ECE and technology." }}</p>
+        </div>
+        <a class="btn btn--primary showcase-cta__btn" href="#contact" data-magnetic="0.14">Contact Me {% icon "arrow-right" %}</a>
+      </article>
+    </div>
+  </div>
+</section>
+{% endif %}

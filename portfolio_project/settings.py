@@ -8,24 +8,82 @@ for the portfolio site (templates, static files and media uploads).
 import os
 from pathlib import Path
 
+from django.core.exceptions import ImproperlyConfigured
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# SECURITY WARNING: keep the secret key used in production secret.
-# Locally the development fallback below is used; set DJANGO_SECRET_KEY in
-# the environment before deploying.
-SECRET_KEY = os.environ.get(
-    'DJANGO_SECRET_KEY',
-    'django-insecure-glm$ak#zm=+m5b4bneg6-0z9dz5b8rh2_tj!f7%v0t0#rf+9#u',
-)
 
-# SECURITY WARNING: don't run with debug turned on in production.
-DEBUG = os.environ.get('DJANGO_DEBUG', '1') == '1'
+def _load_env_file():
+    """Load KEY=VALUE pairs from .env (default: BASE_DIR/.env).
 
-ALLOWED_HOSTS = [
-    host.strip()
-    for host in os.environ.get('DJANGO_ALLOWED_HOSTS', '').split(',')
-    if host.strip()
-]
+    Set DJANGO_ENV_FILE to point elsewhere (or at a missing file to skip
+    loading entirely, e.g. when verifying missing-secret failure). Real
+    environment variables always win over .env values.
+    """
+    path = Path(os.environ.get('DJANGO_ENV_FILE', BASE_DIR / '.env'))
+    if not path.is_file():
+        return
+    for raw_line in path.read_text(encoding='utf-8').splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith('#') or '=' not in line:
+            continue
+        key, _, value = line.partition('=')
+        os.environ.setdefault(key.strip(), value.strip().strip('"').strip("'"))
+
+
+_load_env_file()
+
+
+def _env_bool(name, default=False):
+    raw = os.environ.get(name)
+    if raw is None or raw == '':
+        return default
+    value = raw.strip().lower()
+    if value in ('1', 'true', 'yes', 'on'):
+        return True
+    if value in ('0', 'false', 'no', 'off'):
+        return False
+    raise ImproperlyConfigured(f'Environment variable {name} must be a boolean (true/false), got {raw!r}.')
+
+
+def _env_int(name, default=0):
+    raw = os.environ.get(name)
+    if raw is None or raw == '':
+        return default
+    try:
+        return int(raw)
+    except ValueError:
+        raise ImproperlyConfigured(f'Environment variable {name} must be an integer, got {raw!r}.')
+
+
+def _split_env(name):
+    return [part.strip() for part in os.environ.get(name, '').split(',') if part.strip()]
+
+
+# SECURITY: the secret key is read exclusively from the environment
+# (DJANGO_SECRET_KEY or .env). There is deliberately no fallback value:
+# a missing key is a clear startup error, never a silent insecure default.
+SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', '').strip()
+if not SECRET_KEY:
+    raise ImproperlyConfigured(
+        'DJANGO_SECRET_KEY is not set. Set it in the environment or in a local '
+        '.env file (see .env.example). Generate one with: '
+        "python -c \"import secrets; print(secrets.token_urlsafe(64))\""
+    )
+
+# Production-safe default: DEBUG is off unless explicitly enabled.
+DEBUG = _env_bool('DJANGO_DEBUG', default=False)
+
+ALLOWED_HOSTS = _split_env('DJANGO_ALLOWED_HOSTS')
+if not DEBUG and not ALLOWED_HOSTS:
+    raise ImproperlyConfigured(
+        'DJANGO_ALLOWED_HOSTS must be set when DEBUG=False. For local '
+        'development set DJANGO_DEBUG=true and '
+        'DJANGO_ALLOWED_HOSTS=127.0.0.1,localhost in .env; in production '
+        'list your real domain(s). Wildcards are not used as a shortcut.'
+    )
+
+CSRF_TRUSTED_ORIGINS = _split_env('DJANGO_CSRF_TRUSTED_ORIGINS')
 
 
 # Application definition
@@ -42,6 +100,10 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    # WhiteNoise serves the collected (compressed, hashed) static files in
+    # production; in local DEBUG development it simply passes through and
+    # runserver's staticfiles handling serves from static/ as before.
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -115,6 +177,28 @@ STATIC_URL = 'static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
+# Hashed + compressed manifest storage in production (requires collectstatic);
+# plain storage in development so {% static %} works before collecting.
+STORAGES = {
+    'default': {
+        'BACKEND': 'django.core.files.storage.FileSystemStorage',
+    },
+    'staticfiles': {
+        'BACKEND': (
+            'django.contrib.staticfiles.storage.StaticFilesStorage'
+            if DEBUG
+            else 'whitenoise.storage.CompressedManifestStaticFilesStorage'
+        ),
+    },
+}
+
+# Canonical site URL for SEO (robots.txt sitemap line, canonical tags,
+# sitemap <loc> values). Empty = derive from the request at runtime for
+# sitemap entries and omit canonical tags (local development default).
+# Set DJANGO_SITE_URL=https://your-domain in production; never derived
+# from untrusted Host headers when configured.
+SITE_URL = os.environ.get('DJANGO_SITE_URL', '').strip().rstrip('/')
+
 # Uploaded media (project images, resume)
 
 MEDIA_URL = 'media/'
@@ -126,6 +210,78 @@ MEDIA_ROOT = BASE_DIR / 'media'
 LOGIN_URL = 'admin:login'
 LOGIN_REDIRECT_URL = 'admin:index'
 LOGOUT_REDIRECT_URL = 'admin:login'
+
+
+# --- HTTPS / cookie hardening (Phase 4A) -------------------------------------
+# All default OFF for local development. Enable ONLY after a valid TLS
+# certificate is installed and the site is reachable over HTTPS; enabling
+# HSTS or secure cookies over plain HTTP will break the site. Behind a
+# reverse proxy, set DJANGO_BEHIND_PROXY=true so Django trusts the proxy's
+# https detection; never enable this unless your proxy strips/sets
+# X-Forwarded-Proto itself (blindly trusting forwarded headers allows
+# spoofing).
+
+SECURE_SSL_REDIRECT = _env_bool('DJANGO_SECURE_SSL_REDIRECT', default=False)
+SESSION_COOKIE_SECURE = _env_bool('DJANGO_SESSION_COOKIE_SECURE', default=False)
+CSRF_COOKIE_SECURE = _env_bool('DJANGO_CSRF_COOKIE_SECURE', default=False)
+SESSION_COOKIE_HTTPONLY = True
+SECURE_HSTS_SECONDS = _env_int('DJANGO_SECURE_HSTS_SECONDS', default=0)
+SECURE_HSTS_INCLUDE_SUBDOMAINS = _env_bool('DJANGO_SECURE_HSTS_INCLUDE_SUBDOMAINS', default=False)
+SECURE_HSTS_PRELOAD = _env_bool('DJANGO_SECURE_HSTS_PRELOAD', default=False)
+# Safe to always enable: just adds a protective response header.
+SECURE_CONTENT_TYPE_NOSNIFF = _env_bool('DJANGO_SECURE_CONTENT_TYPE_NOSNIFF', default=True)
+SECURE_PROXY_SSL_HEADER = (
+    ('HTTP_X_FORWARDED_PROTO', 'https')
+    if _env_bool('DJANGO_BEHIND_PROXY', default=False)
+    else None
+)
+X_FRAME_OPTIONS = os.environ.get('DJANGO_X_FRAME_OPTIONS', 'DENY').strip().upper()
+if X_FRAME_OPTIONS not in ('DENY', 'SAMEORIGIN'):
+    raise ImproperlyConfigured('DJANGO_X_FRAME_OPTIONS must be DENY or SAMEORIGIN.')
+
+
+# --- Logging ------------------------------------------------------------------
+# Console only (12-factor friendly); level via DJANGO_LOG_LEVEL. Never log
+# request bodies, credentials, tokens, or contact-form contents — this
+# configuration only routes framework/app loggers and emits no payloads.
+
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'formatters': {
+        'simple': {
+            'format': '[{levelname}] {name}: {message}',
+            'style': '{',
+        },
+    },
+    'handlers': {
+        'console': {
+            'class': 'logging.StreamHandler',
+            'formatter': 'simple',
+        },
+    },
+    'root': {
+        'handlers': ['console'],
+        'level': os.environ.get('DJANGO_LOG_LEVEL', 'INFO').strip().upper() or 'INFO',
+    },
+    'loggers': {
+        'django': {
+            'handlers': ['console'],
+            'level': os.environ.get('DJANGO_LOG_LEVEL', 'INFO').strip().upper() or 'INFO',
+            'propagate': False,
+        },
+        'portfolio': {
+            'handlers': ['console'],
+            'level': 'DEBUG' if DEBUG else 'INFO',
+            'propagate': False,
+        },
+        'portfolio.security': {
+            'handlers': ['console'],
+            'level': 'INFO',
+            'propagate': False,
+        },
+    },
+}
 
 
 # Default primary key field type

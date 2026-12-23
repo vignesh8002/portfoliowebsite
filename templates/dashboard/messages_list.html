@@ -1,0 +1,64 @@
+{% extends 'dashboard/base.html' %}
+{% load portfolio_tags %}
+
+{% block dashboard_page_title %}Messages{% endblock %}
+{% block dashboard_heading %}Messages{% endblock %}
+
+{% block dashboard_content %}
+  <section class="dashboard-panel" aria-labelledby="inbox-heading">
+    <div class="dashboard-panel__head">
+      <h2 class="dashboard-panel__title" id="inbox-heading">Contact inbox</h2>
+      <form method="get" action="{% url 'dashboard:message-list' %}" class="dashboard-search" role="search">
+        <label class="visually-hidden" for="dashboard-search-input">Search messages</label>
+        <input id="dashboard-search-input" type="search" name="q" value="{{ search_query }}" placeholder="Search name, email, subject…">
+        <button class="btn btn--secondary btn--sm" type="submit">Search</button>
+        {% if search_query %}<a class="btn btn--ghost btn--sm" href="{% url 'dashboard:message-list' %}">Clear</a>{% endif %}
+      </form>
+    </div>
+
+    {% if messages_list %}
+      <div class="dashboard-table-wrap">
+        <table class="dashboard-table">
+          <caption class="visually-hidden">Messages received through the contact form, unread first</caption>
+          <thead>
+            <tr><th scope="col">Status</th><th scope="col">From</th><th scope="col">Subject</th><th scope="col">Received</th><th scope="col">Actions</th></tr>
+          </thead>
+          <tbody>
+            {% for message in messages_list %}
+              <tr class="{% if not message.is_read %}is-unread{% endif %}">
+                <td>{% if message.is_read %}<span class="dashboard-status">Read</span>{% else %}<span class="dashboard-unread-dot" aria-label="Unread"></span><span class="dashboard-status">Unread</span>{% endif %}</td>
+                <td><strong>{{ message.name }}</strong><br><span class="dashboard-muted">{{ message.email }}</span></td>
+                <td>{{ message.subject|default:"(no subject)"|truncatechars:60 }}</td>
+                <td><time datetime="{{ message.created_at|date:'c' }}">{{ message.created_at|date:"j M Y, H:i" }}</time></td>
+                <td>
+                  <span class="dashboard-row-actions">
+                    <a class="icon-link" href="{% url 'dashboard:message-detail' message.pk %}">View</a>
+                    <form method="post" action="{% url 'dashboard:message-mark-read' message.pk %}" class="dashboard-inline-form">
+                      {% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}">
+                      <button class="icon-link dashboard-inline-btn" type="submit">{% if message.is_read %}Mark unread{% else %}Mark read{% endif %}</button>
+                    </form>
+                    <a class="icon-link dashboard-danger-link" href="{% url 'dashboard:message-delete' message.pk %}" data-confirm-open="message-delete-{{ message.pk }}">Delete</a>
+                  </span>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      {% if is_paginated %}
+        <nav class="dashboard-pagination" aria-label="Inbox pages">
+          {% if page_obj.has_previous %}<a class="btn btn--secondary btn--sm" href="?q={{ search_query }}&amp;page={{ page_obj.previous_page_number }}">Previous</a>{% endif %}
+          <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+          {% if page_obj.has_next %}<a class="btn btn--secondary btn--sm" href="?q={{ search_query }}&amp;page={{ page_obj.next_page_number }}">Next</a>{% endif %}
+        </nav>
+      {% endif %}
+    {% else %}
+      <p class="dashboard-empty">{% if search_query %}No messages match “{{ search_query }}”.{% else %}No messages yet. New contact-form submissions will appear here.{% endif %}</p>
+    {% endif %}
+  </section>
+
+  {% for message in messages_list %}
+    {% include 'dashboard/partials/_message_delete_dialog.html' %}
+  {% endfor %}
+{% endblock %}

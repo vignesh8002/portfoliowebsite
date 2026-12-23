@@ -1,26 +1,60 @@
-{% load static %}<!doctype html>
+{% load static portfolio_tags %}<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
   <title>{% block title %}{{ profile.name|default:"Portfolio" }}{% endblock %}</title>
   <meta name="description" content="{% block meta_description %}{{ meta_description|default:"Personal portfolio." }}{% endblock %}">
-  <meta name="theme-color" content="#0a0e13">
+  <meta name="theme-color" content="#05061a">
+  {% if canonical_url %}<link rel="canonical" href="{{ canonical_url }}">{% endif %}
   <meta property="og:type" content="website">
-  <meta property="og:title" content="{% block og_title %}{{ profile.name|default:"Portfolio" }}{% endblock %}">
-  <meta property="og:description" content="{{ meta_description|default:"Personal portfolio." }}">
-  <meta name="twitter:card" content="summary">
-  <link rel="icon" type="image/svg+xml" href="{% static 'favicon.svg' %}">
-  <script>document.documentElement.classList.add('js');</script>
+  <meta property="og:title" content="{% block og_title %}{{ profile.og_title|default:profile.seo_title|default:profile.name|default:"Portfolio" }}{% endblock %}">
+  <meta property="og:description" content="{% block og_description %}{{ og_description|default:"Personal portfolio." }}{% endblock %}">
+  {% if og_image_url %}
+    <meta property="og:image" content="{{ og_image_url }}">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="{{ og_image_url }}">
+  {% else %}
+    <meta name="twitter:card" content="summary">
+  {% endif %}
+  {% if profile.favicon %}
+    <link rel="icon" href="{{ profile.favicon.url }}">
+  {% else %}
+    <link rel="icon" type="image/svg+xml" href="{% static 'favicon.svg' %}">
+  {% endif %}
+  <script>
+    document.documentElement.classList.add('js');
+    try {
+      if (localStorage.getItem('theme') === 'light') document.documentElement.dataset.theme = 'light';
+    } catch (e) { /* storage unavailable: stay dark */ }
+  </script>
   <link rel="stylesheet" href="{% static 'css/styles.css' %}">
   <script src="{% static 'js/main.js' %}" defer></script>
 </head>
-<body>
+<body id="top" class="site-body">
+  <div class="page-loader" aria-hidden="true" data-page-loader></div>
+  <div class="page-aurora" aria-hidden="true"></div>
   <a class="skip-link" href="#main">Skip to content</a>
   {% include 'portfolio/partials/_header.html' %}
+  <div class="scroll-progress" aria-hidden="true" data-scroll-progress></div>
   <main id="main" tabindex="-1">
     {% block content %}{% endblock %}
   </main>
   {% include 'portfolio/partials/_footer.html' %}
+
+  <div class="certificate-viewer" data-certificate-viewer-modal hidden>
+    <div class="certificate-viewer__backdrop" data-certificate-close></div>
+    <div class="certificate-viewer__panel" role="dialog" aria-modal="true" aria-labelledby="certificate-viewer-title">
+      <div class="certificate-viewer__head">
+        <h2 class="certificate-viewer__title" id="certificate-viewer-title" data-certificate-title>Certificate</h2>
+        <div class="certificate-viewer__actions">
+          <a class="btn btn--secondary btn--sm" href="#" download data-certificate-download>Download</a>
+          <button class="certificate-viewer__close" type="button" aria-label="Close certificate viewer" data-certificate-close>{% icon "close" %}</button>
+        </div>
+      </div>
+      <div class="certificate-viewer__body" data-certificate-body></div>
+    </div>
+  </div>
 </body>
 </html>

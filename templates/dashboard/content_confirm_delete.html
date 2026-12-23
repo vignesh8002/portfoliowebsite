@@ -1,0 +1,20 @@
+{% extends 'dashboard/base.html' %}
+
+{% block dashboard_page_title %}Delete {{ module_label|lower }}{% endblock %}
+{% block dashboard_heading %}Delete {{ module_label|lower }}{% endblock %}
+
+{% block dashboard_content %}
+  <section class="dashboard-panel dashboard-confirm-page" aria-labelledby="delete-heading">
+    <h2 class="dashboard-panel__title" id="delete-heading">Delete this {{ module_label|lower }}?</h2>
+    <p><strong>{{ object }}</strong></p>
+    {% if object_file_name %}
+      <p class="dashboard-muted">Attached file: <code>{{ object_file_name }}</code>. The physical file is removed only if no other record uses it.</p>
+    {% endif %}
+    <p class="dashboard-muted">This cannot be undone. The record disappears from the public portfolio immediately.</p>
+    <form method="post" class="dashboard-confirm-page__actions">
+      {% csrf_token %}
+      <a class="btn btn--secondary btn--sm" href="..">Cancel</a>
+      <button class="btn btn--danger btn--sm" type="submit">Delete {{ module_label|lower }}</button>
+    </form>
+  </section>
+{% endblock %}

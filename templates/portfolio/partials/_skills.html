@@ -1,11 +1,14 @@
 {% if skill_groups %}
 <section class="section" id="skills" aria-labelledby="skills-title">
   <div class="container">
-    {% include 'portfolio/partials/_section_head.html' with index=section_numbers.skills label="Skills" title="Skills & tools" heading_id="skills-title" %}
+    {% include 'portfolio/partials/_section_head.html' with index=section_numbers.skills label="Skills" title="Skills & tools" heading_id="skills-title" lede="Languages, electronics fundamentals and tools I use to learn and build." %}
     <div class="skills-grid">
       {% for group in skill_groups %}
-        <div class="skill-group">
-          <h3 class="skill-group__title">{{ group.label }}</h3>
+        <div class="skill-group reveal">
+          <h3 class="skill-group__title">
+            <span class="skill-group__label">{{ group.label }}</span>
+            <span class="skill-group__count" aria-hidden="true">{{ group.skills|length|stringformat:"02d" }}</span>
+          </h3>
           <ul class="skill-list">
             {% for skill in group.skills %}
               <li class="skill">

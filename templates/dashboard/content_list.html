@@ -1,0 +1,59 @@
+{% extends 'dashboard/base.html' %}
+{% load portfolio_tags %}
+
+{% block dashboard_page_title %}{{ module_plural }}{% endblock %}
+{% block dashboard_heading %}{{ module_plural }}{% endblock %}
+
+{% block dashboard_content %}
+  <section class="dashboard-panel" aria-labelledby="content-list-heading">
+    <div class="dashboard-panel__head">
+      <h2 class="dashboard-panel__title" id="content-list-heading">{{ module_label }} records</h2>
+      <form method="get" class="dashboard-search" role="search">
+        <label class="visually-hidden" for="dashboard-list-search">Search {{ module_label }}s</label>
+        <input id="dashboard-list-search" type="search" name="q" value="{{ search_query }}" placeholder="Search…">
+        <button class="btn btn--secondary btn--sm" type="submit">Search</button>
+        {% if search_query %}<a class="btn btn--ghost btn--sm" href=".">Clear</a>{% endif %}
+      </form>
+      <a class="btn btn--primary btn--sm" href="{{ create_url }}">Add new {% icon "arrow-right" %}</a>
+    </div>
+
+    {% if table_rows %}
+      <div class="dashboard-table-wrap">
+        <table class="dashboard-table">
+          <caption class="visually-hidden">{{ module_label }} records in display order</caption>
+          <thead>
+            <tr>
+              {% for column in columns %}<th scope="col">{{ column }}</th>{% endfor %}
+              <th scope="col">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in table_rows %}
+              <tr>
+                {% for cell in row.cells %}<td>{{ cell }}</td>{% endfor %}
+                <td>
+                  <span class="dashboard-row-actions">
+                    <a class="icon-link" href="{{ row.edit_url }}">Edit</a>
+                    <a class="icon-link dashboard-danger-link" href="{{ row.delete_url }}">Delete</a>
+                  </span>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      {% if is_paginated %}
+        <nav class="dashboard-pagination" aria-label="Record pages">
+          {% if page_obj.has_previous %}<a class="btn btn--secondary btn--sm" href="?q={{ search_query }}&amp;page={{ page_obj.previous_page_number }}">Previous</a>{% endif %}
+          <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+          {% if page_obj.has_next %}<a class="btn btn--secondary btn--sm" href="?q={{ search_query }}&amp;page={{ page_obj.next_page_number }}">Next</a>{% endif %}
+        </nav>
+      {% endif %}
+    {% else %}
+      <p class="dashboard-empty">
+        {% if search_query %}No records match “{{ search_query }}”.{% else %}No records yet. Use “Add new” to create the first one.{% endif %}
+      </p>
+    {% endif %}
+  </section>
+{% endblock %}

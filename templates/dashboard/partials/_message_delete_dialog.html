@@ -1,0 +1,12 @@
+{% load portfolio_tags %}
+<dialog class="dashboard-confirm" id="message-delete-{{ message.pk }}" data-confirm-dialog aria-labelledby="message-delete-title-{{ message.pk }}">
+  <form method="post" action="{% url 'dashboard:message-delete' message.pk %}" class="dashboard-confirm__form">
+    {% csrf_token %}
+    <h2 class="dashboard-confirm__title" id="message-delete-title-{{ message.pk }}">Delete this message?</h2>
+    <p class="dashboard-confirm__text">This permanently deletes the message from {{ message.name }} ({{ message.email }}). This cannot be undone.</p>
+    <div class="dashboard-confirm__actions">
+      <button class="btn btn--secondary btn--sm" type="button" data-confirm-close>Cancel</button>
+      <button class="btn btn--danger btn--sm" type="submit">Delete message</button>
+    </div>
+  </form>
+</dialog>

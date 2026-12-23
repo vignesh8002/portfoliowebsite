@@ -1,0 +1,61 @@
+{% load static portfolio_tags %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>{% block dashboard_page_title %}Dashboard{% endblock %} — {{ dashboard_profile.name|default:"Portfolio" }}</title>
+  <link rel="icon" type="image/svg+xml" href="{% static 'favicon.svg' %}">
+  <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+  <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+  <script src="{% static 'js/dashboard.js' %}" defer></script>
+</head>
+<body class="dashboard-body">
+  <a class="skip-link" href="#dashboard-main">Skip to content</a>
+  <div class="dashboard-shell">
+    <aside class="dashboard-sidebar" id="dashboard-sidebar" data-dashboard-sidebar>
+      <div class="dashboard-sidebar__brand">
+        <span class="brand__mark" aria-hidden="true">{{ dashboard_profile.name|default:"P"|slice:":1"|upper }}</span>
+        <span class="dashboard-sidebar__brand-text">
+          <strong>{{ dashboard_profile.name|default:"Portfolio" }}</strong>
+          <span>Admin Dashboard</span>
+        </span>
+      </div>
+      {% include 'dashboard/partials/_sidebar.html' %}
+    </aside>
+    <div class="dashboard-sidebar-backdrop" data-dashboard-backdrop hidden></div>
+
+    <div class="dashboard-main-wrap">
+      <header class="dashboard-topbar">
+        <button class="dashboard-toggle" type="button" aria-expanded="false" aria-controls="dashboard-sidebar" aria-label="Open navigation" data-dashboard-toggle>
+          {% icon "menu" %}
+        </button>
+        <h1 class="dashboard-topbar__title">{% block dashboard_heading %}Dashboard{% endblock %}</h1>
+        <div class="dashboard-topbar__actions">
+          <a class="btn btn--primary btn--sm" href="{% url 'portfolio:home' %}" target="_blank" rel="noopener noreferrer">Preview Website {% icon "arrow-up-right" %}</a>
+          <span class="dashboard-user-chip" title="Signed in as {{ request.user.username }}">
+            <span class="dashboard-user-chip__avatar" aria-hidden="true">{{ request.user.username|slice:":1"|upper }}</span>
+            <span class="dashboard-user-chip__name">{{ request.user.username }}</span>
+          </span>
+          <form method="post" action="{% url 'dashboard:logout' %}" class="dashboard-logout-form">
+            {% csrf_token %}
+            <button class="btn btn--ghost btn--sm" type="submit">Log out</button>
+          </form>
+        </div>
+      </header>
+
+      {% if messages %}
+        <ul class="dashboard-notices" aria-label="Notifications">
+          {% for message in messages %}
+            <li class="dashboard-notice dashboard-notice--{{ message.tags|default:'info' }}" role="status">{{ message }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+
+      <main class="dashboard-main" id="dashboard-main" tabindex="-1">
+        {% block dashboard_content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+</body>
+</html>

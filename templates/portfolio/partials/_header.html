@@ -1,9 +1,10 @@
 {% load portfolio_tags %}
-<header class="site-header" id="top" data-site-header>
+<header class="site-header" data-site-header>
   <div class="container site-header__inner">
-    <a class="brand" href="{% url 'portfolio:home' %}" aria-label="{{ profile.name|default:'Portfolio' }} — home">
-      <span class="brand__mark" aria-hidden="true">{{ profile.name|default:"P"|slice:":1"|upper }}</span>
+    <a class="brand" href="{% url 'portfolio:home' %}">
+      <span class="brand__mark" aria-hidden="true">{% if profile.photo %}<img src="{{ profile.photo.url }}" alt="" width="32" height="32">{% else %}{{ profile.name|default:"P"|slice:":1"|upper }}{% endif %}</span>
       <span class="brand__name">{{ profile.name|default:"Portfolio" }}</span>
+      <span class="visually-hidden">— home</span>
     </a>
 
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Open navigation menu" data-nav-toggle>
@@ -15,19 +16,54 @@
       <ul class="primary-nav__list">
         {% for item in nav_items %}
           <li>
-            {% if request.resolver_match.url_name == 'home' %}
-              <a class="nav-link" href="#{{ item.id }}" data-nav-link>{{ item.label }}</a>
+            {% if item.id == 'top' %}
+              <a class="nav-link" href="#top">{% icon item.icon %}<span>{{ item.label }}</span></a>
+            {% elif request.resolver_match.url_name == 'home' %}
+              <a class="nav-link" href="#{{ item.id }}" data-nav-link>{% icon item.icon %}<span>{{ item.label }}</span></a>
             {% else %}
-              <a class="nav-link" href="{% url 'portfolio:home' %}#{{ item.id }}">{{ item.label }}</a>
+              <a class="nav-link" href="{% url 'portfolio:home' %}#{{ item.id }}">{% icon item.icon %}<span>{{ item.label }}</span></a>
             {% endif %}
           </li>
         {% endfor %}
       </ul>
-      {% if profile.resume %}
-        <a class="btn btn--ghost btn--sm primary-nav__resume" href="{{ profile.resume.url }}" download>
-          {% icon "download" %} Resume
-        </a>
-      {% endif %}
+
+      <div class="primary-nav__actions">
+        {% if profile.resume %}
+          <a class="btn btn--ghost btn--sm primary-nav__resume" href="{{ profile.resume.url }}" download>
+            {% icon "download" %} Resume
+          </a>
+        {% endif %}
+
+        {% if profile.linkedin_url or profile.github_url %}
+          <ul class="header-socials" aria-label="Social profiles">
+            {% if profile.linkedin_url %}
+              <li>
+                <a class="header-socials__link" href="{{ profile.linkedin_url }}" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn profile (opens in a new tab)" title="LinkedIn">
+                  {% icon "linkedin" %}
+                </a>
+              </li>
+            {% endif %}
+            {% if profile.github_url %}
+              <li>
+                <a class="header-socials__link" href="{{ profile.github_url }}" target="_blank" rel="noopener noreferrer" aria-label="GitHub profile (opens in a new tab)" title="GitHub">
+                  {% icon "github" %}
+                </a>
+              </li>
+            {% endif %}
+          </ul>
+        {% endif %}
+
+        <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Switch to light theme" data-theme-toggle>
+          <span class="theme-toggle__icon theme-toggle__icon--moon">{% icon "moon" %}</span>
+          <span class="theme-toggle__icon theme-toggle__icon--sun">{% icon "sun" %}</span>
+        </button>
+
+        {% if request.resolver_match.url_name == 'home' %}
+          <a class="btn btn--primary btn--sm primary-nav__talk" href="#contact" data-magnetic="0.12">Let's Talk {% icon "arrow-right" %}</a>
+        {% else %}
+          <a class="btn btn--primary btn--sm primary-nav__talk" href="{% url 'portfolio:home' %}#contact" data-magnetic="0.12">Let's Talk {% icon "arrow-right" %}</a>
+        {% endif %}
+      </div>
     </nav>
   </div>
 </header>

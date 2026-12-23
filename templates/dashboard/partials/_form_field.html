@@ -1,0 +1,7 @@
+{% if field.help_text %}<p class="dashboard-field__help" id="{{ field.id_for_label }}-help">{{ field.help_text }}</p>{% endif %}
+{{ field }}
+{% if field.errors %}
+  <ul class="errorlist" role="alert">
+    {% for error in field.errors %}<li>{{ error }}</li>{% endfor %}
+  </ul>
+{% endif %}
