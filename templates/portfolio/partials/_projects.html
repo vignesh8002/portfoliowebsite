@@ -1,0 +1,12 @@
+{% if projects %}
+<section class="section" id="projects" aria-labelledby="projects-title">
+  <div class="container">
+    {% include 'portfolio/partials/_section_head.html' with index=section_numbers.projects label="Projects" title="Projects" heading_id="projects-title" %}
+    <div class="projects-grid">
+      {% for project in projects %}
+        {% include 'portfolio/partials/_project_card.html' with index=forloop.counter %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}

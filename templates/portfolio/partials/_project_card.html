@@ -1,0 +1,44 @@
+{% load portfolio_tags %}
+<article class="project-card" aria-labelledby="project-{{ project.pk }}-title">
+  <a class="project-card__media" href="{{ project.get_absolute_url }}" tabindex="-1" aria-hidden="true">
+    {% if project.image %}
+      <img src="{{ project.image.url }}" alt="" loading="lazy" decoding="async" width="640" height="360">
+    {% else %}
+      <span class="project-card__placeholder">
+        <span class="project-card__placeholder-label">{{ project.get_category_display }}</span>
+        <span class="project-card__placeholder-index">{{ index|stringformat:"02d" }}</span>
+      </span>
+    {% endif %}
+  </a>
+  <div class="project-card__body">
+    <div class="project-card__meta">
+      <span class="status status--{{ project.status }}">
+        <span class="status__dot" aria-hidden="true"></span>{{ project.get_status_display }}
+      </span>
+      {% if project.is_featured %}<span class="badge badge--featured">Featured</span>{% endif %}
+    </div>
+    <h3 class="project-card__title" id="project-{{ project.pk }}-title">
+      <a class="project-card__link" href="{{ project.get_absolute_url }}">{{ project.title }}</a>
+    </h3>
+    <p class="project-card__text">{{ project.description|truncatechars:170 }}</p>
+    {% if project.tech_list %}
+      <ul class="tags" aria-label="Technologies used">
+        {% for tech in project.tech_list %}<li class="tag">{{ tech }}</li>{% endfor %}
+      </ul>
+    {% endif %}
+    <div class="project-card__footer">
+      <p class="project-card__date">
+        <time datetime="{{ project.date|date:'Y-m-d' }}">{{ project.date|date:"M Y" }}</time>
+        <span aria-hidden="true">·</span> {{ project.get_category_display }}
+      </p>
+      <div class="project-card__actions">
+        {% if project.github_url %}
+          <a class="icon-link" href="{{ project.github_url }}" target="_blank" rel="noopener noreferrer">Code {% icon "arrow-up-right" %}<span class="visually-hidden"> for {{ project.title }} (opens in a new tab)</span></a>
+        {% endif %}
+        {% if project.live_demo_url %}
+          <a class="icon-link" href="{{ project.live_demo_url }}" target="_blank" rel="noopener noreferrer">Live demo {% icon "arrow-up-right" %}<span class="visually-hidden"> for {{ project.title }} (opens in a new tab)</span></a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</article>

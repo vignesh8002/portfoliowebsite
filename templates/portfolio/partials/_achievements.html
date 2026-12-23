@@ -1,0 +1,22 @@
+{% if achievements %}
+<section class="section" id="achievements" aria-labelledby="achievements-title">
+  <div class="container">
+    {% include 'portfolio/partials/_section_head.html' with index=section_numbers.achievements label="Achievements" title="Achievements" heading_id="achievements-title" %}
+    <ul class="card-list">
+      {% for item in achievements %}
+        <li class="info-card">
+          <div class="info-card__main">
+            <h3 class="info-card__title">{{ item.title }}</h3>
+            {% if item.description %}<div class="info-card__text">{{ item.description|linebreaks }}</div>{% endif %}
+          </div>
+          {% if item.date %}
+            <div class="info-card__side">
+              <p class="info-card__date"><time datetime="{{ item.date|date:'Y-m-d' }}">{{ item.date|date:"M Y" }}</time></p>
+            </div>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+{% endif %}

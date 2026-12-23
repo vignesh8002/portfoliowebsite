@@ -1,0 +1,27 @@
+{% load portfolio_tags %}
+{% if certifications %}
+<section class="section" id="certifications" aria-labelledby="certifications-title">
+  <div class="container">
+    {% include 'portfolio/partials/_section_head.html' with index=section_numbers.certifications label="Certifications" title="Certifications" heading_id="certifications-title" %}
+    <ul class="card-list">
+      {% for cert in certifications %}
+        <li class="info-card">
+          <div class="info-card__main">
+            <h3 class="info-card__title">{{ cert.name }}</h3>
+            {% if cert.issuer %}<p class="info-card__org">{{ cert.issuer }}</p>{% endif %}
+            {% if cert.description %}<div class="info-card__text">{{ cert.description|linebreaks }}</div>{% endif %}
+          </div>
+          <div class="info-card__side">
+            {% if cert.date %}
+              <p class="info-card__date"><time datetime="{{ cert.date|date:'Y-m-d' }}">{{ cert.date|date:"M Y" }}</time></p>
+            {% endif %}
+            {% if cert.credential_url %}
+              <a class="icon-link" href="{{ cert.credential_url }}" target="_blank" rel="noopener noreferrer">Verify credential {% icon "arrow-up-right" %}<span class="visually-hidden">: {{ cert.name }} (opens in a new tab)</span></a>
+            {% endif %}
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+{% endif %}

@@ -1,0 +1,15 @@
+{% load portfolio_tags %}
+{% if profile.resume %}
+<section class="section section--tight" id="resume" aria-labelledby="resume-title">
+  <div class="container">
+    <div class="cta-band">
+      <div class="cta-band__copy">
+        <p class="eyebrow"><span class="eyebrow__label">Resume</span></p>
+        <h2 class="cta-band__title" id="resume-title">Want the one-page version?</h2>
+        <p class="cta-band__text">Download my resume for a quick summary of education, skills and projects.</p>
+      </div>
+      <a class="btn btn--primary" href="{{ profile.resume.url }}" download>{% icon "download" %} Download resume</a>
+    </div>
+  </div>
+</section>
+{% endif %}

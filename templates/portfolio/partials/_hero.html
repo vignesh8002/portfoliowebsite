@@ -1,0 +1,38 @@
+{% load portfolio_tags %}
+<section class="hero" aria-labelledby="hero-title">
+  <div class="container hero__inner">
+    {% if profile.name %}
+      <p class="eyebrow">
+        {% if profile.location %}
+          <span class="eyebrow__label">{% icon "pin" %} {{ profile.location }}</span>
+        {% else %}
+          <span class="eyebrow__label">Engineering portfolio</span>
+        {% endif %}
+      </p>
+      <h1 class="hero__name" id="hero-title">{{ profile.name }}</h1>
+      {% if profile.headline %}<p class="hero__headline">{{ profile.headline }}</p>{% endif %}
+      {% if profile.intro %}<p class="hero__intro">{{ profile.intro }}</p>{% endif %}
+
+      <div class="hero__actions">
+        {% if profile.email %}
+          <a class="btn btn--primary" href="mailto:{{ profile.email }}">{% icon "mail" %} Get in touch</a>
+        {% else %}
+          <a class="btn btn--primary" href="#contact">{% icon "mail" %} Get in touch</a>
+        {% endif %}
+        {% if projects %}
+          <a class="btn btn--secondary" href="#projects">View projects {% icon "arrow-right" %}</a>
+        {% endif %}
+        {% if profile.resume %}
+          <a class="btn btn--ghost" href="{{ profile.resume.url }}" download>{% icon "download" %} Download resume</a>
+        {% endif %}
+      </div>
+    {% else %}
+      <p class="eyebrow"><span class="eyebrow__label">Portfolio</span></p>
+      <h1 class="hero__name" id="hero-title">Your portfolio is ready to fill in</h1>
+      <p class="hero__intro">No content has been published yet. Sign in to the admin panel to add your profile, projects, skills and more — every section on this page updates automatically.</p>
+      <div class="hero__actions">
+        <a class="btn btn--primary" href="{% url 'admin:index' %}">Open admin panel {% icon "arrow-up-right" %}</a>
+      </div>
+    {% endif %}
+  </div>
+</section>

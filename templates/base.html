@@ -1,0 +1,26 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ profile.name|default:"Portfolio" }}{% endblock %}</title>
+  <meta name="description" content="{% block meta_description %}{{ meta_description|default:"Personal portfolio." }}{% endblock %}">
+  <meta name="theme-color" content="#0a0e13">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{% block og_title %}{{ profile.name|default:"Portfolio" }}{% endblock %}">
+  <meta property="og:description" content="{{ meta_description|default:"Personal portfolio." }}">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" type="image/svg+xml" href="{% static 'favicon.svg' %}">
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+  <script src="{% static 'js/main.js' %}" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  {% include 'portfolio/partials/_header.html' %}
+  <main id="main" tabindex="-1">
+    {% block content %}{% endblock %}
+  </main>
+  {% include 'portfolio/partials/_footer.html' %}
+</body>
+</html>

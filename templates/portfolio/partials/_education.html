@@ -1,0 +1,27 @@
+{% if education %}
+<section class="section" id="education" aria-labelledby="education-title">
+  <div class="container">
+    {% include 'portfolio/partials/_section_head.html' with index=section_numbers.education label="Education" title="Education" heading_id="education-title" %}
+    <ol class="timeline">
+      {% for entry in education %}
+        <li class="timeline__item">
+          <p class="timeline__dates">
+            <time datetime="{{ entry.start_date|date:'Y-m-d' }}">{{ entry.start_date|date:"M Y" }}</time>
+            <span aria-hidden="true">–</span><span class="visually-hidden">to</span>
+            {% if entry.end_date %}
+              <time datetime="{{ entry.end_date|date:'Y-m-d' }}">{{ entry.end_date|date:"M Y" }}</time>
+            {% else %}
+              <span>Present</span>
+            {% endif %}
+          </p>
+          <div class="timeline__content">
+            <h3 class="timeline__title">{{ entry.degree }}</h3>
+            <p class="timeline__org">{{ entry.institution }}</p>
+            {% if entry.description %}<div class="timeline__text">{{ entry.description|linebreaks }}</div>{% endif %}
+          </div>
+        </li>
+      {% endfor %}
+    </ol>
+  </div>
+</section>
+{% endif %}

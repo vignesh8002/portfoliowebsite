@@ -1,0 +1,72 @@
+{% load portfolio_tags %}
+<section class="section section--contact" id="contact" aria-labelledby="contact-title">
+  <div class="container">
+    {% include 'portfolio/partials/_section_head.html' with index=section_numbers.contact label="Contact" title="Get in touch" heading_id="contact-title" %}
+
+    {% if profile.email or profile.phone or profile.github_url or profile.linkedin_url or profile.other_url %}
+      <p class="section__lede">Have a question, a project idea, or an opportunity to share? Reach out through any of the channels below.</p>
+      <ul class="contact-list">
+        {% if profile.email %}
+          <li>
+            <a class="contact-link contact-link--primary" href="mailto:{{ profile.email }}">
+              <span class="contact-link__icon">{% icon "mail" %}</span>
+              <span class="contact-link__text">
+                <span class="contact-link__label">Email</span>
+                <span class="contact-link__value">{{ profile.email }}</span>
+              </span>
+            </a>
+          </li>
+        {% endif %}
+        {% if profile.phone %}
+          <li>
+            <span class="contact-link">
+              <span class="contact-link__icon">{% icon "phone" %}</span>
+              <span class="contact-link__text">
+                <span class="contact-link__label">Phone</span>
+                <span class="contact-link__value">{{ profile.phone }}</span>
+              </span>
+            </span>
+          </li>
+        {% endif %}
+        {% if profile.github_url %}
+          <li>
+            <a class="contact-link" href="{{ profile.github_url }}" target="_blank" rel="noopener noreferrer">
+              <span class="contact-link__icon">{% icon "link" %}</span>
+              <span class="contact-link__text">
+                <span class="contact-link__label">GitHub</span>
+                <span class="contact-link__value">View profile {% icon "arrow-up-right" %}<span class="visually-hidden"> on GitHub (opens in a new tab)</span></span>
+              </span>
+            </a>
+          </li>
+        {% endif %}
+        {% if profile.linkedin_url %}
+          <li>
+            <a class="contact-link" href="{{ profile.linkedin_url }}" target="_blank" rel="noopener noreferrer">
+              <span class="contact-link__icon">{% icon "link" %}</span>
+              <span class="contact-link__text">
+                <span class="contact-link__label">LinkedIn</span>
+                <span class="contact-link__value">View profile {% icon "arrow-up-right" %}<span class="visually-hidden"> on LinkedIn (opens in a new tab)</span></span>
+              </span>
+            </a>
+          </li>
+        {% endif %}
+        {% if profile.other_url %}
+          <li>
+            <a class="contact-link" href="{{ profile.other_url }}" target="_blank" rel="noopener noreferrer">
+              <span class="contact-link__icon">{% icon "link" %}</span>
+              <span class="contact-link__text">
+                <span class="contact-link__label">{{ profile.other_url_label|default:"Profile" }}</span>
+                <span class="contact-link__value">View profile {% icon "arrow-up-right" %}<span class="visually-hidden"> (opens in a new tab)</span></span>
+              </span>
+            </a>
+          </li>
+        {% endif %}
+      </ul>
+    {% else %}
+      <div class="empty-note">
+        <h3 class="empty-note__title">Contact details are not published yet</h3>
+        <p>Add an email address or profile links in the admin panel under <strong>Site profile</strong>, and they will appear here automatically.</p>
+      </div>
+    {% endif %}
+  </div>
+</section>

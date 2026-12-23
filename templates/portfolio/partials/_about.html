@@ -1,0 +1,8 @@
+{% if profile.about %}
+<section class="section" id="about" aria-labelledby="about-title">
+  <div class="container">
+    {% include 'portfolio/partials/_section_head.html' with index=section_numbers.about label="About" title="About me" heading_id="about-title" %}
+    <div class="about__body prose">{{ profile.about|linebreaks }}</div>
+  </div>
+</section>
+{% endif %}

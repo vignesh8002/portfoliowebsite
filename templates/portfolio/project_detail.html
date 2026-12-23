@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% load portfolio_tags %}
+
+{% block title %}{{ project.title }} — {{ profile.name|default:"Portfolio" }}{% endblock %}
+{% block og_title %}{{ project.title }} — {{ profile.name|default:"Portfolio" }}{% endblock %}
+
+{% block content %}
+<article class="project-detail section">
+  <div class="container container--narrow">
+    <a class="back-link" href="{% url 'portfolio:home' %}#projects">{% icon "arrow-right" %} All projects</a>
+
+    <header class="project-detail__header">
+      <div class="project-card__meta">
+        <span class="status status--{{ project.status }}">
+          <span class="status__dot" aria-hidden="true"></span>{{ project.get_status_display }}
+        </span>
+        <span class="badge">{{ project.get_category_display }}</span>
+        {% if project.is_featured %}<span class="badge badge--featured">Featured</span>{% endif %}
+      </div>
+      <h1 class="project-detail__title">{{ project.title }}</h1>
+      <p class="project-detail__meta">
+        <time datetime="{{ project.date|date:'Y-m-d' }}">{{ project.date|date:"F Y" }}</time>
+      </p>
+    </header>
+
+    {% if project.image %}
+      <figure class="project-detail__media">
+        <img src="{{ project.image.url }}" alt="{{ project.title }} — project image" width="1200" height="675">
+      </figure>
+    {% endif %}
+
+    <div class="prose project-detail__body">{{ project.description|linebreaks }}</div>
+
+    {% if project.tech_list %}
+      <ul class="tags" aria-label="Technologies used">
+        {% for tech in project.tech_list %}<li class="tag">{{ tech }}</li>{% endfor %}
+      </ul>
+    {% endif %}
+
+    {% if project.github_url or project.live_demo_url %}
+      <div class="project-detail__actions">
+        {% if project.github_url %}
+          <a class="btn btn--secondary" href="{{ project.github_url }}" target="_blank" rel="noopener noreferrer">
+            {% icon "link" %} View source on GitHub<span class="visually-hidden"> (opens in a new tab)</span>
+          </a>
+        {% endif %}
+        {% if project.live_demo_url %}
+          <a class="btn btn--primary" href="{{ project.live_demo_url }}" target="_blank" rel="noopener noreferrer">
+            {% icon "arrow-up-right" %} Open live demo<span class="visually-hidden"> (opens in a new tab)</span>
+          </a>
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+</article>
+{% endblock %}

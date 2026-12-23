@@ -1,0 +1,8 @@
+<header class="section__head">
+  <p class="eyebrow">
+    {% if index %}<span class="eyebrow__index">{{ index }}</span>{% endif %}
+    <span class="eyebrow__label">{{ label }}</span>
+  </p>
+  <h2 class="section__title" id="{{ heading_id }}">{{ title }}</h2>
+  {% if lede %}<p class="section__lede">{{ lede }}</p>{% endif %}
+</header>

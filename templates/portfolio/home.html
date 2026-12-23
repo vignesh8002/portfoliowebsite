@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if profile.name %}{{ profile.name }}{% if profile.headline %} — {{ profile.headline }}{% endif %}{% else %}Portfolio{% endif %}{% endblock %}
+
+{% block content %}
+  {% include 'portfolio/partials/_hero.html' %}
+  {% include 'portfolio/partials/_about.html' %}
+  {% include 'portfolio/partials/_education.html' %}
+  {% include 'portfolio/partials/_skills.html' %}
+  {% include 'portfolio/partials/_projects.html' %}
+  {% include 'portfolio/partials/_internships.html' %}
+  {% include 'portfolio/partials/_certifications.html' %}
+  {% include 'portfolio/partials/_achievements.html' %}
+  {% include 'portfolio/partials/_resume.html' %}
+  {% include 'portfolio/partials/_contact.html' %}
+{% endblock %}
